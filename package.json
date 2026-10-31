@@ -1,6 +1,6 @@
 {
   "name": "minkexcel",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "license": "MIT",
   "description": "Simple, dependency-free XLSX import and export. A lightweight alternative to ExcelJS.",
   "type": "module",

@@ -464,7 +464,7 @@ template mode retains original parts for value edits. MinkExcel keeps the
 top-level I/O functions and does not expose `workbook.xlsx.load/writeBuffer`.
 
 The capability comparison describes the current MinkExcel implementation against
-ExcelJS 4.4.0. The benchmarks below use the current MinkExcel 0.1.2 working tree and ExcelJS 4.4.0. ExcelJS features are documented in its
+ExcelJS 4.4.0. The benchmark data records the pre-release build as MinkExcel 0.1.2, compared with ExcelJS 4.4.0. ExcelJS features are documented in its
 [versioned README](https://github.com/exceljs/exceljs/blob/v4.4.0/README.md)
 and dependencies in its
 [manifest](https://github.com/exceljs/exceljs/blob/v4.4.0/package.json).
