@@ -1,11 +1,18 @@
+import { validateSheetId, validateSheetState } from './workbook-state.js';
+import { validateImportLimit } from './limits.js';
+import { validateTheme } from './theme.js';
+import { readStyleTable, parseFont } from './styles.js';
+import { readRowPresentation, readWorksheetPresentation, readWorkbookPresentation } from './presentation.js';
+import { readWorksheetFeatures } from './features.js';
+import { sharedFormula } from './formula.js';
 import { ZipArchive, type ArchiveLimits } from './zip.js';
 import { checkpoint } from './async.js';
-import { Workbook, XlsxError, XlsxLimitError, parseAddress, type CellValue, type Worksheet } from './model.js';
+import { Workbook, XlsxError, XlsxLimitError, parseAddress, type CellValue, type Cell, type Worksheet, type Style } from './model.js';
 import { child, children, decodeExcelText, parseXml, stringText, type XmlNode, type XmlVisitor } from './xml.js';
-import { templates, valueKey, metadataKey, presentationKey, type TemplateSheet, type TemplateRow } from './template.js';
+import { templates, valueKey, metadataKey, presentationKey, workbookPresentationKey, type TemplateSheet, type TemplateRow } from './template.js';
 type Limits = ArchiveLimits & { rows: number; columns: number; cells: number };
 export type ReadLimits = Partial<Limits>;
-export type ReadOptions = ReadLimits & { preserveTemplate?: boolean };
+export type ReadOptions = ReadLimits & { preserveTemplate?: boolean; preservePresentation?: boolean };
 const defaultLimits: Limits = {
 	fileBytes: 5 * 1024 * 1024,
 	entries: 1_000,
@@ -49,9 +56,6 @@ function relationships(root: XmlNode, owner: string): Relationship[] {
 			target: targetPath(owner, entry.attributes.Target)
 		}));
 }
-function dateFormat(format: string): boolean {
-	return /[ymdhs]/i.test(format.replace(/"[^"]*"|\\.|\[(?![hms]+\])[^\]]*\]/gi, ''));
-}
 function serialDate(serial: number, date1904: boolean): Date {
 	const time =
 		(date1904 ? Date.UTC(1904, 0, 1) : Date.UTC(1899, 11, 30)) +
@@ -61,14 +65,14 @@ function serialDate(serial: number, date1904: boolean): Date {
 	return date;
 }
 
-type CellContext = { strings: string[]; dateStyles: boolean[]; date1904: boolean };
+type CellContext = { strings: CellValue[]; dateStyles: boolean[]; date1904: boolean; styles: Style[]; differentialStyles: Style[]; presentation:boolean };
 
 function isoDate(text: string): Date {
 	const date = new Date(text);
 	if (!Number.isFinite(date.getTime())) throw new XlsxError('Invalid date cell.');
 	return date;
 }
-function sharedString(raw: string | undefined, strings: string[]): string {
+function sharedString(raw: string | undefined, strings: CellValue[]): CellValue {
 	const index = Number(raw);
 	if (raw === undefined || !Number.isInteger(index) || index < 0 || index >= strings.length)
 		throw new XlsxError('Invalid shared-string index.');
@@ -80,14 +84,14 @@ function numberValue(raw: string | undefined): number | null {
 	if (!Number.isFinite(value)) throw new XlsxError('Invalid numeric cell.');
 	return value;
 }
-function scalarValue(node: XmlNode, strings: string[]): CellValue {
+function scalarValue(node: XmlNode, context: CellContext): CellValue {
 	const raw = child(node, 'v')?.text;
 	switch (node.attributes.t) {
 		case 'inlineStr': {
 			const inline = child(node, 'is');
-			return inline ? stringText(inline) : '';
+			return inline ? richString(inline,context.presentation) : '';
 		}
-		case 's': return sharedString(raw, strings);
+		case 's': return sharedString(raw, context.strings);
 		case 'str': return decodeExcelText(raw ?? '');
 		case 'b':
 			if (raw !== '0' && raw !== '1') throw new XlsxError('Invalid boolean cell.');
@@ -100,11 +104,12 @@ function scalarValue(node: XmlNode, strings: string[]): CellValue {
 	}
 }
 function cellValue(node: XmlNode, context: CellContext): CellValue {
-	const value = scalarValue(node, context.strings);
+	const value = scalarValue(node, context);
 	const formula = child(node, 'f');
 	if (formula) {
-		if (value === null || value instanceof Date) return { formula: formula.text };
-		return { formula: formula.text, result: value as string | number | boolean | { error: string } };
+		const grouping = context.presentation && formula.attributes.t === 'array' ? {shareType:'array' as const,ref:formula.attributes.ref} : {};
+		if (value === null || value instanceof Date) return { formula: formula.text,...grouping };
+		return { formula: formula.text,...grouping, result: value as string | number | boolean | { error: string } };
 	}
 	if (typeof value === 'number' && context.dateStyles[Number(node.attributes.s ?? 0)])
 		return serialDate(value, context.date1904);
@@ -112,16 +117,15 @@ function cellValue(node: XmlNode, context: CellContext): CellValue {
 }
 
 function importLimits(bytes: Uint8Array, options: ReadOptions): Limits {
+	if (options.preservePresentation !== undefined && typeof options.preservePresentation !== 'boolean') throw new XlsxError('preservePresentation must be a boolean.');
+	if (options.preservePresentation && options.preserveTemplate) throw new XlsxError('Choose preservePresentation or preserveTemplate, not both.');
 	if (options.preserveTemplate !== undefined && typeof options.preserveTemplate !== 'boolean')
 		throw new XlsxError('preserveTemplate must be a boolean.');
 	const limits = { ...defaultLimits };
 	for (const key of Object.keys(defaultLimits) as Array<keyof Limits>) {
 		const value = options[key];
 		if (value === undefined) continue;
-		const valid = key === 'compressionRatio'
-			? Number.isFinite(value) && value > 0
-			: Number.isSafeInteger(value) && value >= 0;
-		if (!valid) throw new XlsxLimitError(`Invalid import limit: ${key}.`);
+		validateImportLimit(key,value);
 		limits[key] = value;
 	}
 	if (bytes.byteLength > limits.fileBytes)
@@ -134,9 +138,15 @@ class ImportContext {
 	readonly parts = new Map<string, Uint8Array>();
 	private sources = new Map<string, string>();
 	private remaining: number;
-	constructor(bytes: Uint8Array, readonly limits: Limits, readonly preserve: boolean, readonly signal?: AbortSignal) {
+	private expandedFormulaCharacters = 0;
+	constructor(bytes: Uint8Array, readonly limits: Limits, readonly preserve: boolean, readonly signal?: AbortSignal, readonly presentation = false) {
 		this.zip = new ZipArchive(bytes, limits);
 		this.remaining = limits.totalBytes;
+	}
+	reserveFormula(formula: string): void {
+		this.expandedFormulaCharacters += formula.length;
+		if (this.expandedFormulaCharacters > this.limits.totalBytes)
+			throw new XlsxLimitError('Expanded shared formula text exceeds the totalBytes import limit.');
 	}
 	async readBytes(path: string): Promise<Uint8Array> {
 		const cached = this.parts.get(path);
@@ -158,28 +168,30 @@ class ImportContext {
 	}
 }
 
-async function sharedStrings(rels: Relationship[], context: ImportContext): Promise<string[]> {
+async function sharedStrings(rels: Relationship[], context: ImportContext): Promise<CellValue[]> {
 	const relation = rels.find((entry) => entry.type.endsWith('/sharedStrings'));
 	if (!relation) return [];
-	const strings: string[] = [];
+	const strings: CellValue[] = [];
 	const document = await context.readPart(relation.target, (node, parent, depth) => {
 		if (node.name !== 'si' || parent?.name !== 'sst' || depth !== 1) return false;
-		strings.push(stringText(node));
+		strings.push(richString(node,context.presentation));
 		return true;
 	});
 	if (document.name !== 'sst') throw new XlsxError('Invalid shared-string document.');
 	return strings;
 }
-async function dateFormats(rels: Relationship[], context: ImportContext): Promise<boolean[]> {
-	const relation = rels.find((entry) => entry.type.endsWith('/styles'));
-	if (!relation) return [];
-	const styles = await context.readPart(relation.target);
-	const customFormats = new Map((child(styles, 'numFmts')?.children ?? [])
-		.map((entry) => [Number(entry.attributes.numFmtId), entry.attributes.formatCode]));
-	return (child(styles, 'cellXfs')?.children ?? []).map((entry) => {
-		const id = Number(entry.attributes.numFmtId);
-		return (id >= 14 && id <= 22) || (id >= 45 && id <= 47) || dateFormat(customFormats.get(id) ?? '');
-	});
+async function styleInformation(rels: Relationship[], context: ImportContext) {
+	const relation = rels.find(entry=>entry.type.endsWith('/styles'));
+	if (!relation) return {styles:[],differentialStyles:[],dateStyles:[]};
+	return readStyleTable(await context.readPart(relation.target));
+}
+function richString(node: XmlNode, presentation: boolean): CellValue {
+	const runs = children(node,'r');
+	if (!presentation || !runs.length) return stringText(node);
+	return {richText:runs.map(run=>{
+		const properties = child(run,'rPr');
+		return {text:stringText(run),...(properties ? {font:parseFont(properties)} : {})};
+	})};
 }
 function worksheetRelation(node: XmlNode, rels: Relationship[]): Relationship {
 	// Namespace prefixes can differ between producers; match ids by local name.
@@ -190,9 +202,25 @@ function worksheetRelation(node: XmlNode, rels: Relationship[]): Relationship {
 	return relation;
 }
 
+function sharedRange(ref: string) {
+	try {
+		const range = ref.split(':');
+		if (range.length > 2) throw new Error();
+		const start = parseAddress(range[0]), end = parseAddress(range[1] ?? range[0]);
+		if (start.row > end.row || start.column > end.column) throw new Error();
+		return { start, end };
+	} catch { throw new XlsxError('Invalid shared formula range.'); }
+}
+
+function inSharedRange(cell: Cell, range: ReturnType<typeof sharedRange>): boolean {
+	return cell.row.number >= range.start.row && cell.row.number <= range.end.row &&
+		cell.column >= range.start.column && cell.column <= range.end.column;
+}
+
 class WorksheetReader {
 	readonly rows = new Map<number, TemplateRow>();
 	readonly values = new Map<string, string>();
+	private sharedFormulas = new Map<number, { master?: Cell; range?: string; followers: Cell[] }>();
 	private previousRow = 0;
 	private maximumColumn = 0;
 	constructor(readonly sheet: Worksheet, private context: ImportContext, private cells: CellContext) {}
@@ -219,6 +247,7 @@ class WorksheetReader {
 		this.checkExtent(number);
 		this.previousRow = number;
 		const row = this.sheet.getRow(number);
+		if (this.context.presentation) readRowPresentation(row,node,this.cells.styles);
 		const retained = this.context.preserve ? new Map<number, XmlNode>() : undefined;
 		let previousColumn = 0;
 		for (const cellNode of children(node, 'c')) {
@@ -226,6 +255,8 @@ class WorksheetReader {
 			previousColumn = address.column;
 			const cell = row.getCell(address.column);
 			cell.value = cellValue(cellNode, this.cells);
+			if (this.context.presentation && cellNode.attributes.s !== undefined) cell.style = structuredClone(this.cells.styles[Number(cellNode.attributes.s)] ?? {});
+			this.collectSharedFormula(cell, cellNode);
 			if (retained) {
 				retained.set(address.column, cellNode);
 				this.values.set(cell.address, valueKey(cell.value));
@@ -234,7 +265,7 @@ class WorksheetReader {
 		if (retained) this.rows.set(number, { node, cells: retained });
 	}
 	async read(path: string): Promise<XmlNode> {
-		const retained = this.context.signal || this.context.preserve;
+		const retained = this.context.signal || this.context.preserve || this.context.presentation;
 		// Value-only imports consume completed rows without retaining the XML tree.
 		const visit: XmlVisitor = (node, parent, depth) => {
 			if (node.name !== 'row' || parent?.name !== 'sheetData' || depth !== 2) return false;
@@ -246,7 +277,55 @@ class WorksheetReader {
 		const data = children(document, 'sheetData');
 		if (data.length !== 1) throw new XlsxError('Invalid or missing worksheet data.');
 		if (retained) await this.readRows(data[0]);
+		await this.resolveSharedFormulas();
+		if (this.context.presentation) {
+			readWorksheetPresentation(this.sheet,document,this.cells.styles,this.context.limits);
+			await readWorksheetFeatures(this.sheet.workbook!,this.sheet,document,path,{
+				readXml:(part:string)=>this.context.readPart(part),readBytes:(part:string)=>this.context.readBytes(part),
+				resolveTarget:targetPath,hasPart:(part:string)=>this.context.zip.names().includes(part),
+				differentialStyles:this.cells.differentialStyles,limits:this.context.limits
+			});
+		}
 		return document;
+	}
+	private collectSharedFormula(cell: Cell, node: XmlNode): void {
+		const formula = child(node, 'f');
+		if (formula?.attributes.t !== 'shared') return;
+		const raw = formula.attributes.si;
+		const index = Number(raw);
+		if (raw === undefined || !/^\d+$/.test(raw) || !Number.isSafeInteger(index) || index > 0xffffffff)
+			throw new XlsxError('Invalid shared formula index.');
+		let group = this.sharedFormulas.get(index);
+		if (!group) this.sharedFormulas.set(index, group = { followers: [] });
+		if (formula.attributes.ref === undefined) { group.followers.push(cell); return; }
+		if (group.master) throw new XlsxError('Duplicate shared formula master.');
+		if (!formula.text || !formula.attributes.ref) throw new XlsxError('Invalid shared formula master.');
+		group.master = cell;
+		group.range = formula.attributes.ref;
+	}
+	private async resolveSharedFormulas(): Promise<void> {
+		let count = 0;
+		for (const group of this.sharedFormulas.values()) {
+			const master = group.master;
+			if (!master) throw new XlsxError('Missing shared formula master.');
+			const value = master.value as { formula: string };
+			const translate = sharedFormula(value.formula, { row: master.row.number, column: master.column });
+			const range = sharedRange(group.range!);
+			for (const cell of [master, ...group.followers]) {
+				if (count++ % 128 === 0) await checkpoint(this.context.signal);
+				const position = { row: cell.row.number, column: cell.column };
+				if (!inSharedRange(cell, range))
+					throw new XlsxError('Cell outside shared formula range.');
+				if (cell === master) continue;
+				const formula = translate(position);
+				this.setSharedFormula(cell, formula);
+			}
+		}
+	}
+	private setSharedFormula(cell: Cell, formula: string): void {
+		this.context.reserveFormula(formula);
+		cell.value = { ...(cell.value as { formula: string }), formula };
+		if (this.context.preserve) this.values.set(cell.address, valueKey(cell.value));
 	}
 	private async readRows(data: XmlNode): Promise<void> {
 		for (const node of children(data, 'row')) {
@@ -257,6 +336,9 @@ class WorksheetReader {
 }
 
 function coreMetadata(book: Workbook, document: XmlNode): void {
+	for (const key of ['title','subject','description','keywords','category'] as const) { const value = child(document,key)?.text; if (value !== undefined) book[key] = value; }
+	const printed = child(document,'lastPrinted')?.text;
+	if (printed) book.lastPrinted = isoDate(printed);
 	book.creator = child(document, 'creator')?.text ?? book.creator;
 	book.lastModifiedBy = child(document, 'lastModifiedBy')?.text;
 	for (const name of ['created', 'modified'] as const) {
@@ -280,8 +362,19 @@ async function retainTemplate(book: Workbook, sheets: TemplateSheet[], cells: Ce
 	for (const name of context.zip.names()) await context.readBytes(name);
 	templates.set(book, {
 		parts: context.parts, sheets, date1904: cells.date1904, dateStyles: cells.dateStyles,
-		workbook, core, metadata: metadataKey(book), calculation: JSON.stringify(book.calcProperties)
+		workbook, core, metadata: metadataKey(book), calculation: JSON.stringify(book.calcProperties), bookPresentation:workbookPresentationKey(book)
 	});
+}
+async function editableMetadata(book: Workbook, document: XmlNode, rels: Relationship[], rootRels: Relationship[], context: ImportContext): Promise<void> {
+	readWorkbookPresentation(book,document);
+	const theme = rels.find(entry=>entry.type.endsWith('/theme'));
+	if (theme) book.theme = validateTheme(new TextDecoder('utf-8',{fatal:true}).decode(await context.readBytes(theme.target)));
+	const core = rootRels.find(entry=>entry.type.endsWith('/core-properties'));
+	if (core) coreMetadata(book,await context.readPart(core.target));
+	const app = rootRels.find(entry=>entry.type.endsWith('/extended-properties'));
+	if (app) { const properties = await context.readPart(app.target); book.company = child(properties,'Company')?.text; book.manager = child(properties,'Manager')?.text; }
+	const calc = child(document,'calcPr')?.attributes.fullCalcOnLoad;
+	if (calc !== undefined) book.calcProperties.fullCalcOnLoad = calc === '1' || calc === 'true';
 }
 async function importWorkbook(context: ImportContext): Promise<Workbook> {
 	const rootRels = relationships(await context.readPart('_rels/.rels'), '');
@@ -292,21 +385,32 @@ async function importWorkbook(context: ImportContext): Promise<Workbook> {
 	const rels = relationships(await context.readPart(relsPath(workbookRel.target)), workbookRel.target);
 	const cells: CellContext = {
 		strings: await sharedStrings(rels, context),
-		dateStyles: await dateFormats(rels, context),
+		...await styleInformation(rels,context),
+		presentation:context.presentation,
 		date1904: ['1', 'true'].includes(child(document, 'workbookPr')?.attributes.date1904 ?? '')
 	};
 	const book = new Workbook();
+	if (context.presentation) book.properties.date1904 = cells.date1904;
 	const retainedSheets: TemplateSheet[] = [];
 	const sheets = child(document, 'sheets');
 	if (!sheets) throw new XlsxError('Missing workbook sheets.');
 	for (const node of children(sheets, 'sheet')) {
 		const relation = worksheetRelation(node, rels);
-		const reader = new WorksheetReader(book.addWorksheet(node.attributes.name), context, cells);
+		const sheet = book.addWorksheet(node.attributes.name);
+		if (context.presentation) {
+			const id = validateSheetId(node.attributes.sheetId);
+			if (book.worksheets.some(candidate=>candidate !== sheet && candidate.id === id)) throw new XlsxError('Duplicate worksheet id.');
+			sheet.id = id; sheet.state = validateSheetState(node.attributes.state);
+		}
+		const reader = new WorksheetReader(sheet, context, cells);
 		const document = await reader.read(relation.target);
 		if (context.preserve) retainedSheets.push({
 			...context.retainedPart(relation.target, document), sheet: reader.sheet,
 			rows: reader.rows, values: reader.values, presentation: presentationKey(reader.sheet)
 		});
+	}
+	if (context.presentation) {
+		await editableMetadata(book,document,rels,rootRels,context);
 	}
 	if (context.preserve)
 		await retainTemplate(book, retainedSheets, cells, context.retainedPart(workbookRel.target, document), rootRels, context);
@@ -317,7 +421,7 @@ async function importWorkbook(context: ImportContext): Promise<Workbook> {
 export async function readWorkbook(bytes: Uint8Array, options: ReadOptions = {}, signal?: AbortSignal): Promise<Workbook> {
 	signal?.throwIfAborted();
 	try {
-		const context = new ImportContext(bytes, importLimits(bytes, options), options.preserveTemplate === true, signal);
+		const context = new ImportContext(bytes, importLimits(bytes, options), options.preserveTemplate === true, signal, options.preservePresentation === true);
 		return await importWorkbook(context);
 	} catch (cause) {
 		if (signal?.aborted) throw signal.reason;

@@ -17,7 +17,8 @@ const cases = [
 	{
 		name: 'write',
 		entry: 'export { Workbook, writeWorkbook } from "minkexcel";',
-		absent: ['readWorkbook', 'ZipArchive', 'Huffman', 'Invalid workbook XML.']
+		// Custom theme validation intentionally includes the XML parser.
+		absent: ['readWorkbook', 'ZipArchive', 'Huffman']
 	},
 	{
 		name: 'read',

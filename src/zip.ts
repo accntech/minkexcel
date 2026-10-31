@@ -1,3 +1,4 @@
+import { readCentralHeader as centralHeader, type CentralHeader as EntryHeader } from './zip-headers.js';
 import { XlsxError, XlsxLimitError } from './model.js';
 import { inflate } from './inflate.js';
 import { deflate } from './deflate.js';
@@ -47,16 +48,7 @@ function entryName(bytes: Uint8Array, flags: number): string {
 	return name;
 }
 type Directory = { end: number; central: number; count: number };
-type EntryHeader = {
-	flags: number;
-	method: number;
-	crc: number;
-	compressed: number;
-	size: number;
-	local: number;
-	nameLength: number;
-	next: number;
-};
+
 function endRecord(view: DataView): number {
 	for (let offset = view.byteLength - 22; offset >= Math.max(0, view.byteLength - 22 - 65535); offset--) {
 		if (view.getUint32(offset, true) === 0x06054b50 &&
@@ -77,25 +69,7 @@ function directory(view: DataView, limits: ArchiveLimits): Directory {
 	if (count > limits.entries) throw new XlsxLimitError('The workbook contains too many archive entries.');
 	return { end, central, count };
 }
-function centralHeader(view: DataView, cursor: number, end: number): EntryHeader {
-	if (cursor + 46 > end || view.getUint32(cursor, true) !== 0x02014b50) invalid();
-	const nameLength = view.getUint16(cursor + 28, true);
-	const header: EntryHeader = {
-		flags: view.getUint16(cursor + 8, true),
-		method: view.getUint16(cursor + 10, true),
-		crc: view.getUint32(cursor + 16, true),
-		compressed: view.getUint32(cursor + 20, true),
-		size: view.getUint32(cursor + 24, true),
-		local: view.getUint32(cursor + 42, true),
-		nameLength,
-		next: cursor + 46 + nameLength + view.getUint16(cursor + 30, true) + view.getUint16(cursor + 32, true)
-	};
-	if (header.next > end || header.flags & 0x2041 ||
-		(header.method !== 0 && header.method !== 8) || header.compressed === 0xffffffff ||
-		header.size === 0xffffffff || header.local === 0xffffffff || view.getUint16(cursor + 34, true) !== 0)
-		invalid();
-	return header;
-}
+
 function entryLimits(header: EntryHeader, limits: ArchiveLimits, total: number): void {
 	if (header.size > limits.entryBytes) throw new XlsxLimitError('A workbook archive entry is too large.');
 	if (header.size / Math.max(header.compressed, 1) > limits.compressionRatio)

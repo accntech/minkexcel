@@ -25,6 +25,7 @@ type Template = {
   core?: TemplatePart;
   metadata: string;
   calculation: string;
+  bookPresentation: string;
 };
 
 // Private package state: callers cannot accidentally overwrite the retained archive.
@@ -58,36 +59,22 @@ function meaningful(value: unknown): boolean {
 }
 
 export function presentationKey(sheet: Worksheet): string {
-  const columns = [...sheet.columnDefinitions]
-    .filter(
-      ([, column]) => column.width !== undefined || meaningful(column.style),
-    )
-    .map(([index, column]) => [index, column.width, column.style]);
-  const rows = [...sheet.rows]
-    .filter(
-      ([, row]) =>
-        row.height !== undefined ||
-        meaningful(row.style) ||
-        [...row.cells.values()].some((cell) => meaningful(cell.style)),
-    )
-    .map(([index, row]) => [
-      index,
-      row.height,
-      row.style,
-      [...row.cells]
-        .filter(([, cell]) => meaningful(cell.style))
-        .map(([column, cell]) => [column, cell.style]),
-    ]);
-  return JSON.stringify({
-    name: sheet.name,
-    views: sheet.views,
-    pageSetup: sheet.pageSetup,
-    headerFooter: sheet.headerFooter,
-    autoFilter: sheet.autoFilter,
-    merges: sheet.merges,
-    columns,
-    rows,
-  });
+  const columns = [...sheet.columnDefinitions].filter(([, column]) => column.width !== undefined || meaningful(column.style) || column.hidden || column.outlineLevel)
+    .map(([index, column]) => [index, column.width, column.style, column.hidden, column.outlineLevel]);
+  const rows = [...sheet.rows].filter(([, row]) => row.height !== undefined || meaningful(row.style) || row.hidden || row.outlineLevel || [...row.cells.values()].some(cell => meaningful(cell.style) || cell.note !== undefined || cell.dataValidation !== undefined))
+    .map(([index, row]) => [index, row.height, row.style, row.hidden, row.outlineLevel,
+      [...row.cells].filter(([, cell]) => meaningful(cell.style) || cell.note !== undefined || cell.dataValidation !== undefined)
+        .map(([column, cell]) => [column, cell.style, cell.note, cell.dataValidation])]);
+  return JSON.stringify({ name:sheet.name, views:sheet.views, pageSetup:sheet.pageSetup, headerFooter:sheet.headerFooter,
+    autoFilter:sheet.autoFilter, merges:sheet.merges, columns, rows, state:sheet.state, properties:sheet.properties,
+    tables:[...sheet.tables.values()].map(table=>table.model), conditionalFormattings:sheet.conditionalFormattings,
+    images:sheet.images, backgroundImageId:sheet.backgroundImageId, sheetProtection:sheet.sheetProtection,
+    rowBreaks:sheet.rowBreaks, colBreaks:sheet.colBreaks });
+}
+export function workbookPresentationKey(book: Workbook): string {
+  return JSON.stringify({properties:book.properties,views:book.views,theme:book.theme,media:book.media,names:book.definedNames.model,
+    ids:book.worksheets.map(sheet=>sheet.id),company:book.company,manager:book.manager,title:book.title,subject:book.subject,
+    description:book.description,keywords:book.keywords,category:book.category,lastPrinted:book.lastPrinted});
 }
 
 type Edit = { start: number; end: number; text: string };
@@ -441,6 +428,8 @@ export function templateArchive(
     );
   if (JSON.stringify(book.calcProperties) !== template.calculation)
     throw new XlsxError("Template calculation properties cannot be edited.");
+  if (workbookPresentationKey(book) !== template.bookPresentation)
+    throw new XlsxError("Template workbook presentation changes are unsupported.");
   const parts = new Map<string, string | Uint8Array>(template.parts);
   let changed = false;
   for (const state of template.sheets) {
