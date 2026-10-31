@@ -6,14 +6,15 @@ Install with `npm install minkexcel`. The package is ESM-only and includes TypeS
 
 Important behavior:
 
-- Import extracts values by default. ReadOptions extends ReadLimits with preserveTemplate (default false). Opt in to retain original archive parts for cell value edits, including formatting, layout, comments and protection. Template mode does not reconstruct style/layout getters; structural and presentation edits throw XlsxError.
+- Import extracts values by default. ReadOptions extends ReadLimits with mutually exclusive preserveTemplate and preservePresentation (both default false). Opt in to retain original archive parts for cell value edits, including formatting, layout, comments and protection. Template mode does not reconstruct style/layout getters; structural and presentation edits throw XlsxError. Presentation mode reconstructs supported editable workbook features.
 - Formulas are not calculated. Supply a cached result when creating formula cells.
 - Row and column positions are one-based. Arrays passed to `addRow` or assigned to `row.values` are zero-based; reading `row.values` returns a one-based sparse array. Cell addresses use uppercase letters, such as `A1`.
-- Export supports fonts, solid fills, alignment, colored borders, number formats, merges, frozen rows, horizontal print centering and independent lastModifiedBy metadata. It requires `CompressionStream("deflate")` and Web Streams. Import uses the library's own inflater.
+- Export supports rich values, pattern/gradient fills, alignment, colored borders, number formats, protection, tables, validation, conditional formatting, images, notes, names, views and printing. It requires `CompressionStream("deflate")` and Web Streams. Import uses the library's own inflater.
 - getWorksheet accepts names and one-based numeric positions. Column.eachCell visits populated cells or includes empty cells when requested. actualRowCount counts populated rows; use eachRow or rowCount when sparse row positions matter.
 - Import validates ZIP checksums and applies configurable resource limits. See `ReadLimits`, `XlsxError`, `XlsxLimitError` and cancellation in the API reference.
 - MinkExcel is a supported subset of ExcelJS, not a drop-in replacement for its entire API. Review the implementation comparison before migrating.
-- Benchmark results describe recorded local workloads. They do not establish universal speed, browser performance, streaming performance or peak memory use.
+- Streaming reads values incrementally and streaming writes use STORE ZIP; compressed streaming reads require native DecompressionStream("deflate-raw"). CRC is verified when iteration completes. CSV read/write is supported.
+- Benchmark results describe recorded local document-model workloads; they do not measure editable presentation imports or the broader advanced-feature costs. They do not establish universal speed, browser performance, streaming performance or peak memory use.
 
 ## Documentation
 

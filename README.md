@@ -20,7 +20,7 @@ file-integrity results.
 Import extracts values by default. Use `preserveTemplate: true` to update cell
 values in an existing workbook while retaining its original formatting, layout,
 protection, comments and other archive parts. Template mode retains those parts
-without exposing a complete presentation editing API.
+without exposing a complete presentation editing API. Use `preservePresentation: true` instead to reconstruct supported editable presentation features; the two modes are mutually exclusive.
 
 ## Documentation site
 
@@ -45,22 +45,22 @@ npm install minkexcel
 
 The package is ESM-only; use `import`. Export requires
 `CompressionStream("deflate")` and Web Streams. Import uses the package's own
-inflater and does not require `DecompressionStream`. The library performs no
+inflater and does not require `DecompressionStream`. Streaming compressed imports require native `DecompressionStream("deflate-raw")`. The library performs no
 filesystem or network I/O; your application supplies and saves the bytes.
 
-Verified on October 8, 2026:
+Verified on November 1, 2026:
 
 | Environment | Verified version | Coverage |
 | --- | --- | --- |
 | Bun | 1.4.0 | README examples, unit tests, interoperability and benchmarks |
-| Node.js | 24.12.0 | README examples and benchmarks using the built ES modules |
+| Node.js | 24.12.0 | Built ESM, editable XLSX, CSV and streaming |
 | Chromium | 153.0.8010.12 | Browser bundle and module Web Worker import/export |
 
 These are verified versions, not minimum supported versions. Other browsers
 and runtime versions need validation in your application.
 
-The full browser ESM bundle measures **43.8 KiB minified** (44,845 bytes) and
-**15.1 KiB gzipped** (15,420 bytes), using Bun 1.4.0 on October 8, 2026. This
+The full browser ESM bundle measures **132.9 KiB minified** (136,114 bytes) and
+**42.5 KiB gzipped** (43,476 bytes), using Bun 1.4.0 on November 1, 2026. This
 covers all public exports and excludes declarations and the icon. See
 [contributor instructions](https://github.com/accntech/minkexcel/blob/main/CONTRIBUTING.md)
 to reproduce the measurement.
@@ -77,14 +77,14 @@ MinkExcel preserves ES modules, declares `sideEffects: false` and initializes
 fixed decompression tables only when needed. An export-only bundle can exclude
 the reader and inflater; a model-only bundle can exclude all ZIP and XML code.
 
-Consumer bundles measured with Bun 1.4.0 on October 8, 2026:
+Consumer bundles measured with Bun 1.4.0 on November 1, 2026:
 
 | Public imports | Minified bytes | Gzip bytes |
 | --- | ---: | ---: |
-| `Workbook` | 5,342 | 2,015 |
-| `Workbook`, `writeWorkbook` | 25,056 | 8,858 |
-| `readWorkbook` | 26,753 | 9,550 |
-| All public exports | 44,845 | 15,420 |
+| `Workbook` | 21,754 | 6,933 |
+| `Workbook`, `writeWorkbook` | 70,482 | 23,464 |
+| `readWorkbook` | 70,511 | 22,941 |
+| All public exports | 136,114 | 43,476 |
 
 Sizes depend on the bundler and the APIs your application uses. Methods on
 retained model classes generally remain. Direct browser or Node.js imports
@@ -159,8 +159,7 @@ async function downloadWorkbook(book: Workbook): Promise<void> {
 ```
 
 For larger workbooks, run import and export in a module Web Worker to move XML
-processing off the main thread. Workbook XML and ZIP bytes are built in memory;
-there is no streaming workbook writer.
+processing off the main thread. The document-model reader and writer build workbook XML and ZIP bytes in memory. For incremental row processing, use the streaming APIs below.
 
 ## API conventions
 
@@ -186,8 +185,8 @@ Prefer `getCell(column).value` when you need a specific field. `getRow` and
 created positions, not the number of populated entries. Column definitions
 alone do not increase `sheet.columnCount`.
 
-`cell.value` returns a string, number, boolean, `Date`, `null`, formula object
-or error object. `cell.text` returns a plain string representation or a formula's
+`cell.value` returns a string, number, boolean, `Date`, `null`, formula, error,
+rich-text or hyperlink object. `cell.text` returns a plain string representation or a formula's
 cached result; it does not apply Excel number formatting.
 
 ## Formatted report recipe
@@ -241,7 +240,8 @@ const reportBytes = await writeWorkbook(report);
 ```
 
 Dates are serialized from the JavaScript `Date` timestamp using UTC and the
-1900 Excel date system. Import recognizes both 1900 and 1904 date systems.
+1900 Excel date system by default. Set `book.properties.date1904 = true` to
+export the 1904 system. Import recognizes both date systems.
 Excel serial dates carry no timezone; use `Date.UTC` for date-only values when
 you want the same calendar date regardless of the host timezone. On import,
 number formats determine which non-formula numeric cells become `Date` values.
@@ -250,28 +250,66 @@ Formula objects contain formula text without a leading `=` and an optional
 cached `result`. MinkExcel does not calculate formulas or update cached results
 after inputs change. Supply the result for readers that do not recalculate;
 exports request full recalculation when opened in Excel by default. Imported
-formula results that represent dates remain numeric serials.
+formula results that represent dates remain numeric serials. Shared-formula
+followers are imported as explicit formulas with relative references adjusted;
+absolute references and cached results are retained. Template mode keeps the
+original shared-formula XML and continues to reject edits to those ranges.
+The total character count of expanded follower formulas is bounded by the
+numeric value of the `totalBytes` import limit, separately from archive bytes.
 
 ## Supported scope and limitations
 
 - Values: strings, numbers, booleans, dates, blanks, errors and cached formulas.
   Strings retain leading zeros, Unicode, whitespace and Excel escape sequences.
-- Export: workbook metadata including independent `lastModifiedBy`, multiple
-  sheets, row gaps, widths, heights, fonts, solid fills, alignment, colored
-  borders, number formats, merged cells, frozen rows, filters, print titles/areas,
-  page setup/margins, horizontal print centering and footers.
-- Import: shared/inline strings, rich text flattened to text, hyperlink display
-  text, cached formulas and 1900/1904 dates. Default imports do not retain
-  presentation; template mode retains the original package for value edits.
+- Presentation: styles, rich text and hyperlinks, views, print settings, names,
+  themes, validation, conditional formatting, tables, notes, images and sheet
+  protection. `preservePresentation` reconstructs supported features for editing;
+  default imports extract values, and template mode retains original parts.
 - Archive handling: ZIP32 STORE and DEFLATE, CRC32 checks, internal relationship
   resolution, XML parsing without external DTD/entity resolution, size and
-  nesting limits, and cancellation checkpoints during archive/row processing.
-  External relationships are never fetched.
+  nesting limits, and cancellation checkpoints. External relationships are never fetched.
 
-MinkExcel does not read legacy `.xls`, support ZIP64/encryption, implement charts,
-images, macros, tables, data validation or conditional formatting, or provide the
-complete ExcelJS API. Existing unsupported parts are retained in template mode
-but cannot be created or edited through the model. Default imports discard them.
+Legacy `.xls`, ZIP64, encryption, macros and chart authoring are unsupported.
+Standard conditional formatting and x14 data bars are supported; x14-only
+and custom icon sets are rejected.
+MinkExcel implements a subset of ExcelJS, not its complete API.
+
+### Model, CSV and streaming examples
+
+```ts
+import { Workbook, readWorkbook, readCsv, writeCsv, readWorkbookRows, writeWorkbookStream } from "minkexcel";
+
+const book = new Workbook();
+const sheet = book.addWorksheet("Products");
+sheet.columns = [{ header: "SKU", key: "sku" }, { header: "Price", key: "price" }];
+sheet.addRow({ sku: "00123", price: 12.5 });
+book.definedNames.add("'Products'!$A$2", "ProductSku");
+sheet.getCell("A2").note = "A note";
+await sheet.protect("password"); // SHA-512 sheet protection
+sheet.unprotect();
+const editable = await readWorkbook(bytes, { preservePresentation: true });
+const csvBook = await readCsv('sku,price\n00123,12.5');
+const csv = await writeCsv(csvBook.getWorksheet(1)!);
+for await (const chunk of writeWorkbookStream([{ name: "Data", rows: [["SKU"], ["00123"]] }])) {
+  await destination.write(chunk);
+}
+for await (const row of readWorkbookRows(bytes)) console.log(row.sheetName, row.rowNumber, row.values);
+```
+
+`getWorksheet(number)` uses one-based position; `getWorksheetById`,
+`removeWorksheet` and `eachSheet` use stable sheet IDs. Insert, splice, duplicate
+and unmerge operations support safe data workbooks. Structural edits, renames
+and removals reject formula- or reference-bearing cases that cannot be adjusted
+safely. `fillFormula` emits explicit formulas or an array master; formulas are not calculated.
+
+The streaming writer accepts iterable or async iterable sheet sources and rows,
+producing STORE ZIP chunks. The reader accepts `Uint8Array`, `Blob` or a
+`RandomAccessSource`, incrementally reads values with bounded metadata, shared
+strings and row caches, and requires native raw DEFLATE support for compressed
+entries. It does not expose styles, media or hyperlink relationships. Preceding
+shared formula masters and array metadata are supported; forward shared masters
+and dataTable formulas are rejected. CRC validation completes only when the
+iterator is exhausted. CSV preserves strings and supports RFC-style quoting.
 
 Export uses the standard `CompressionStream("deflate")` API and removes its
 zlib envelope to obtain raw ZIP DEFLATE. ZIP headers and checksums are owned by
@@ -280,7 +318,7 @@ the package. Import accepts stored and compressed workbooks.
 ### Import limits and errors
 
 `readWorkbook(bytes, options?, signal?)` accepts `ReadOptions`: the partial
-`ReadLimits` object plus an optional `preserveTemplate` boolean (default false).
+`ReadLimits` object plus optional `preserveTemplate` and `preservePresentation` booleans (both default false and mutually exclusive).
 Fields you omit retain their defaults; byte limits use bytes, not decimal MB.
 Explicit limits must be finite nonnegative safe integers, except
 `compressionRatio`, which must be finite and greater than zero. An explicit
@@ -410,7 +448,7 @@ processing checkpoints; use a Web Worker when main-thread responsiveness matters
 Choose MinkExcel for simple XLSX imports and exports, a compact API and strict
 file-integrity checks. Migrating common ExcelJS workflows mainly involves
 changing the I/O calls below and checking the supported features. Choose ExcelJS
-when you need its broader workbook model, richer formatting or Node streaming I/O.
+when you need features outside the supported subset.
 
 | ExcelJS | MinkExcel |
 | --- | --- |
@@ -425,8 +463,8 @@ when you need its broader workbook model, richer formatting or Node streaming I/
 template mode retains original parts for value edits. MinkExcel keeps the
 top-level I/O functions and does not expose `workbook.xlsx.load/writeBuffer`.
 
-This comparison uses MinkExcel 0.1.1 and ExcelJS 4.4.0, the version used by the
-benchmark. ExcelJS features are documented in its
+The capability comparison describes the current MinkExcel implementation against
+ExcelJS 4.4.0. The benchmarks below use the current MinkExcel 0.1.2 working tree and ExcelJS 4.4.0. ExcelJS features are documented in its
 [versioned README](https://github.com/exceljs/exceljs/blob/v4.4.0/README.md)
 and dependencies in its
 [manifest](https://github.com/exceljs/exceljs/blob/v4.4.0/package.json).
@@ -434,31 +472,31 @@ and dependencies in its
 | Capability | MinkExcel | ExcelJS 4.4.0 |
 | --- | --- | --- |
 | Runtime npm dependencies | None | Nine direct dependencies, plus transitive dependencies |
-| File formats | XLSX | XLSX and CSV |
-| Imported presentation | Default: values only. Template mode: retain original parts for cell value edits | Reads supported styles and workbook features for editing; not lossless for arbitrary files |
-| Export formatting | Fonts, solid fills, alignment, colored borders, number formats, merges and print settings | Broader styling, including gradient fills |
-| Rich text and hyperlinks | Imports display text only | Rich text and hyperlink cell values |
-| Images, tables, data validation and conditional formatting | Retained opaquely in templates; no creation/editing API | Supported, with feature-specific limitations |
+| File formats | XLSX and CSV | XLSX and CSV |
+| Imported presentation | Default: values; template retention or editable supported presentation opt-in | Reads supported styles and workbook features for editing; not lossless for arbitrary files |
+| Export formatting | Fonts, pattern and gradient fills, borders, alignment, protection and print settings | Broader styling, including gradient fills |
+| Rich text and hyperlinks | Editable with presentation import | Rich text and hyperlink cell values |
+| Images, tables, data validation and conditional formatting | Supported subset; x14-only and custom icon sets rejected | Supported, with feature-specific limitations |
 | Formulas | Formula text and cached results; no calculation engine | Formula text and supplied results; no calculation engine |
-| Workbook processing | In memory; optional `AbortSignal` and configurable import limits | In-memory document model and Node streaming reader/writer |
+| Workbook processing | In-memory model or incremental row streaming; import limits and optional `AbortSignal` | In-memory document model and Node streaming reader/writer |
 | Browser use | ES modules; export requires `CompressionStream('deflate')` and Web Streams | Browser bundles for the document model; streaming reader/writer excluded |
 
 ### Measured performance
 
-The refreshed 10,000-row numeric, text and mixed workloads measured exports
-about **1.9–2.8× faster** and value imports **1.1–1.4× faster**
+The November 1, 2026, 10,000-row numeric, text and mixed workloads measured exports
+about **2.0–3.0× faster** and value imports **1.1–1.4× faster**
 than ExcelJS 4.4.0 in these local runs:
 
 | Runtime | Workload, 10,000 rows | MinkExcel export ms | ExcelJS export ms | MinkExcel import ms | ExcelJS import ms |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Bun 1.4.0 | Numeric | 57.1 | 118.6 | 68.6 | 95.6 |
-| Bun 1.4.0 | Text | 69.3 | 128.3 | 89.4 | 117.7 |
-| Bun 1.4.0 | Mixed | 71.4 | 141.1 | 82.7 | 110.7 |
-| Node 24.12.0 | Numeric | 65.0 | 178.8 | 72.7 | 80.9 |
-| Node 24.12.0 | Text | 66.7 | 188.6 | 87.2 | 98.0 |
-| Node 24.12.0 | Mixed | 77.2 | 198.6 | 78.6 | 92.6 |
+| Bun | Numeric | 49.5 | 109.2 | 66.2 | 92.1 |
+| Bun | Text | 62.3 | 123.8 | 84.6 | 111.7 |
+| Bun | Mixed | 61.6 | 126.8 | 80.4 | 112.4 |
+| Node.js | Numeric | 57.9 | 172.7 | 67.5 | 80.9 |
+| Node.js | Text | 68.1 | 185.5 | 85.9 | 94.3 |
+| Node.js | Mixed | 66.9 | 192.7 | 76.3 | 89.5 |
 
-Measured October 8, 2026 on an Apple M4 Pro. Each worksheet has eight columns
+Measured November 1, 2026 on an Apple M4 Pro. Each worksheet has eight columns
 plus a header. Times are medians of 7 samples after one warmup, using the
 built ES modules without an AbortSignal. Export includes workbook construction
 and serialization with the same supported styles, including header borders and
@@ -467,12 +505,15 @@ output. Every data cell and the new report features are checked outside timings.
 
 MinkExcel imports values while ExcelJS builds a richer presentation model.
 Both writers use DEFLATE, with different compression settings and workbook XML.
-These document-model measurements do not compare streaming, browser speed or
+These document-model measurements do not cover editable presentation imports, streaming, browser speed or
 peak memory, and are not universal performance guarantees. Full results,
 raw samples and file sizes: [Bun JSON](benchmarks/matrix.json) and
 [Node JSON](benchmarks/matrix-node.json). See
 [CONTRIBUTING.md](https://github.com/accntech/minkexcel/blob/main/CONTRIBUTING.md)
 to reproduce them.
+
+The export optimization comparison records before/after samples, controlled Node
+measurements and validation results in [export-optimization.json](benchmarks/export-optimization.json).
 
 ### Payroll template workflow
 
@@ -483,8 +524,8 @@ protection, frozen headings, print settings and formulas outside the timings.
 
 | Runtime | Employees | MinkExcel template import ms | ExcelJS import ms | MinkExcel edit workflow ms | ExcelJS edit workflow ms |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Bun 1.4.0 | 10,000 | 58.0 | 64.5 | 115.9 | 123.4 |
-| Node 24.12.0 | 10,000 | 65.3 | 55.4 | 133.5 | 145.8 |
+| Bun | 10,000 | 56.0 | 60.5 | 116.0 | 122.6 |
+| Node.js | 10,000 | 63.3 | 54.5 | 134.1 | 141.2 |
 
 Template mode retains archive parts for value edits; ExcelJS builds an editable
 presentation model. It retains more data than a value-only import. Neither

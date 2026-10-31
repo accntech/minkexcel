@@ -120,6 +120,8 @@ and Playwright's Chromium. This harness does not verify Firefox or Safari.
 ```sh
 bun run build
 bun run test:interop
+bun run test:interop:features
+bun run test:interop:io
 ```
 
 This checks the built package against the pinned ExcelJS version in `tools/`.

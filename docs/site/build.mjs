@@ -9,18 +9,26 @@ import { llmsFullGuide } from './llms.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const output = join(root, 'build/docs');
-const [manifest, bun, node, model, boot, templateBun, templateNode] = await Promise.all([
+const [manifest, bun, node, model, modelFeatures, csvSource, streamSource, boot, templateBun, templateNode] = await Promise.all([
   readFile(join(root, 'package.json'), 'utf8').then(JSON.parse),
   readFile(join(root, 'benchmarks/matrix.json'), 'utf8').then(JSON.parse),
   readFile(join(root, 'benchmarks/matrix-node.json'), 'utf8').then(JSON.parse),
   readFile(join(root, 'src/model.ts'), 'utf8'),
+  readFile(join(root, 'src/model-features.ts'), 'utf8'),
+  readFile(join(root, 'src/csv.ts'), 'utf8'),
+  readFile(join(root, 'src/stream.ts'), 'utf8'),
   readFile(join(root, 'docs/site/boot.js'), 'utf8'),
   readFile(join(root, 'benchmarks/template.json'), 'utf8').then(JSON.parse),
   readFile(join(root, 'benchmarks/template-node.json'), 'utf8').then(JSON.parse),
 ]);
+const publicTypes = [model, modelFeatures, csvSource, streamSource].map(source => {
+  const prefix = source.slice(0, source.search(/\n(?:function |type CsvLimits|const encoder)/));
+  return [...prefix.matchAll(/export type [\s\S]*?;(?=\n(?:export type |\n|\/\*\*)|\s*$)/g)]
+    .map(match => match[0].replaceAll("import('./model.js').", '')).join('\n');
+}).join('\n\n');
 const documents = pages({
   version: manifest.version, bun, node, templateBun, templateNode, timingChart, sizeChart, resultsTable,
-  types: model.slice(0, model.indexOf('type Address')).replaceAll('export ', '').trim(),
+  types: publicTypes,
 });
 const [introduction, publicExports, reader] = await Promise.all([
   readFile(join(root, 'docs/site/llms.txt'), 'utf8'),
@@ -31,7 +39,7 @@ const llmsFull = llmsFullGuide({
   introduction, version: manifest.version, exports: publicExports,
   limitFields: [...reader.match(/const defaultLimits: Limits = \{([\s\S]*?)\n\};/)[1].matchAll(/(\w+):/g)].map(match => match[1]),
   datasets: [bun, node],
-  documents: pages({ version: manifest.version, bun, node, templateBun, templateNode, types: model.slice(0, model.indexOf('type Address')).replaceAll('export ', '').trim(), timingChart: () => '', sizeChart: () => '', resultsTable: () => '' }),
+  documents: pages({ version: manifest.version, bun, node, templateBun, templateNode, types: publicTypes, timingChart: () => '', sizeChart: () => '', resultsTable: () => '' }),
 });
 await rm(output, { recursive: true, force: true });
 await mkdir(join(output, 'data'), { recursive: true });
