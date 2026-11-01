@@ -25,7 +25,11 @@ const publicTypes = [model, modelFeatures, csvSource, streamSource].map(source =
   [...source.matchAll(/^export type [\s\S]*?(?=^(?:export |declare )|(?![\s\S]))/gm)]
     .map(match => match[0].trim().replaceAll("import('./model.js').", '')).join('\n')
 ).join('\n\n');
+const benchmarkFiles = ['api-results.json', 'api-results-node.json', 'export-js-optimization-bun.json', 'export-js-optimization-node.json', 'export-js-optimization.json'];
+const [apiBun, apiNode, optimizationBun, optimizationNode] = await Promise.all(benchmarkFiles.slice(0, 4).map(name => readFile(join(root, 'benchmarks', name), 'utf8').then(JSON.parse)));
+const additionalBenchmarks = { apiBun, apiNode, optimizationBun, optimizationNode };
 const documents = pages({
+  ...additionalBenchmarks,
   version: manifest.version, bun, node, templateBun, templateNode, timingChart, sizeChart, resultsTable,
   types: publicTypes,
 });
@@ -38,7 +42,7 @@ const llmsFull = llmsFullGuide({
   introduction, version: manifest.version, exports: publicExports,
   limitFields: [...reader.match(/const defaultLimits = \{([\s\S]*?)\n\};/)[1].matchAll(/(\w+):/g)].map(match => match[1]),
   datasets: [bun, node],
-  documents: pages({ version: manifest.version, bun, node, templateBun, templateNode, types: publicTypes, timingChart: () => '', sizeChart: () => '', resultsTable: () => '' }),
+  documents: pages({ ...additionalBenchmarks, version: manifest.version, bun, node, templateBun, templateNode, types: publicTypes, timingChart: () => '', sizeChart: () => '', resultsTable: () => '' }),
 });
 await rm(output, { recursive: true, force: true });
 await mkdir(join(output, 'data'), { recursive: true });
@@ -52,11 +56,12 @@ await Promise.all([
   copyFile(join(root, 'benchmarks/matrix-node.json'), join(output, 'data/matrix-node.json')),
   copyFile(join(root, 'benchmarks/template.json'), join(output, 'data/template.json')),
   copyFile(join(root, 'benchmarks/template-node.json'), join(output, 'data/template-node.json')),
+  ...benchmarkFiles.map(name => copyFile(join(root, 'benchmarks', name), join(output, 'data', name))),
   writeFile(join(output, '.nojekyll'), ''),
 ]);
 const apiLinks = [
-  ['io', 'Read and write'], ['templates', 'Edit a template'], ['workbook', 'Workbook'], ['worksheet', 'Worksheet'],
-  ['row', 'Row'], ['cell', 'Cell'], ['column', 'Column'], ['types', 'Types'],
+  ['io', 'Read and write'], ['csv', 'CSV'], ['streaming', 'Streaming rows'], ['stream-limits', 'Streaming limits'], ['templates', 'Edit a template'], ['workbook', 'Workbook'], ['worksheet', 'Worksheet'],
+  ['row', 'Row'], ['cell', 'Cell'], ['column', 'Column'], ['structure', 'Structural edits'], ['tables', 'Tables'], ['defined-names', 'Defined names'], ['features', 'Worksheet features'], ['types', 'Types'],
   ['read-limits', 'Import limits'], ['errors', 'Errors and cancellation'],
 ];
 const pageIcons = {

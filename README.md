@@ -4,6 +4,7 @@
 
 [![npm version](https://img.shields.io/npm/v/minkexcel?style=plastic&color=orange)](https://www.npmjs.com/package/minkexcel)
 [![npm monthly downloads](https://img.shields.io/npm/dm/minkexcel?style=plastic&label=downloads&color=brightgreen)](https://www.npmjs.com/package/minkexcel)
+[![Runtime dependencies: 0](https://img.shields.io/badge/runtime_dependencies-0-217346?style=plastic)](#minkexcel-vs-exceljs)
 [![Documentation](https://img.shields.io/badge/docs-MinkExcel-217346?style=plastic)](https://accntech.github.io/minkexcel/)
 [![GitHub stars](https://img.shields.io/github/stars/accntech/minkexcel?style=social&label=Stars)](https://github.com/accntech/minkexcel/stargazers)
 
@@ -13,6 +14,11 @@ formatted reports and read spreadsheet values in browsers, Web Workers, Bun
 and Node.js. The implementation is plain JavaScript ES modules with TypeScript
 declarations for typed consumers. Building the package needs only Node.js;
 there is no compiler or bundler dependency.
+
+**Runtime npm dependencies: MinkExcel — 0; ExcelJS 4.4.0 — 9 direct,
+plus transitive dependencies.** See the
+[ExcelJS manifest](https://github.com/exceljs/exceljs/blob/v4.4.0/package.json).
+MinkExcel handles ZIP, XML and CSV processing within the library.
 
 MinkExcel prioritizes fast processing and dependable file handling: bounded
 imports, CRC32 validation, strict XML checks and preservation of literal cell
@@ -45,10 +51,17 @@ See [the site guide](docs/site/README.md) for GitHub Pages publishing and editin
 npm install minkexcel
 ```
 
+Installing MinkExcel adds no runtime npm dependency tree. The packages in
+`tools/` support contributor tests and benchmarks; they are not installed for
+library consumers. Standard browser/runtime APIs are still required as described
+below.
+
 The package is ESM-only; use `import`. Export requires
 `CompressionStream("deflate")` and Web Streams. Import uses the package's own
 inflater and does not require `DecompressionStream`. Streaming compressed imports require native `DecompressionStream("deflate-raw")`. The library performs no
 filesystem or network I/O; your application supplies and saves the bytes.
+Password-based sheet protection additionally uses native Web Crypto
+(`crypto.getRandomValues` and `crypto.subtle.digest`).
 
 Verified on November 1, 2026:
 
@@ -71,7 +84,7 @@ to reproduce the measurement.
 
 Use named imports in an application build with tree-shaking enabled:
 
-```ts
+```js
 import { Workbook, writeWorkbook } from "minkexcel";
 ```
 
@@ -96,7 +109,7 @@ without a bundling step do not remove unused code or installed package files.
 
 ### Export a workbook
 
-```ts
+```js
 import { Workbook, writeWorkbook } from "minkexcel";
 
 const book = new Workbook();
@@ -115,7 +128,7 @@ Excel's display; they do not change the stored value.
 
 Using `bytes` from the export above:
 
-```ts
+```js
 import { readWorkbook } from "minkexcel";
 
 const imported = await readWorkbook(bytes);
@@ -137,7 +150,7 @@ populated entries in position order, skipping blank rows and cells.
 
 ### Browser files and downloads
 
-```ts
+```js
 import { readWorkbook, writeWorkbook } from "minkexcel";
 
 async function importFile(file) {
@@ -171,7 +184,7 @@ Cell addresses use uppercase letters, such as `"C2"`.
 Arrays supplied to `addRow` or assigned to `row.values` are **zero-based**,
 but reading `row.values` produces a **one-based sparse array**:
 
-```ts
+```js
 const row = sheet.addRow(["001234567", "Desk lamp", 1234.56]);
 console.log(row.values[0]); // undefined
 console.log(row.values[1]); // "001234567"
@@ -196,7 +209,7 @@ cached result; it does not apply Excel number formatting.
 This example combines a merged title, frozen headings, dates, numeric
 number formatting, a cached total, filters and print settings:
 
-```ts
+```js
 import { Workbook, writeWorkbook } from "minkexcel";
 
 const report = new Workbook();
@@ -267,6 +280,9 @@ numeric value of the `totalBytes` import limit, separately from archive bytes.
   themes, validation, conditional formatting, tables, notes, images and sheet
   protection. `preservePresentation` reconstructs supported features for editing;
   default imports extract values, and template mode retains original parts.
+  Editable presentation imports rebuild supported features; they do not preserve
+  arbitrary unsupported workbook parts. Use template mode for supported value-only
+  edits that must retain those original parts.
 - Archive handling: ZIP32 STORE and DEFLATE, CRC32 checks, internal relationship
   resolution, XML parsing without external DTD/entity resolution, size and
   nesting limits, and cancellation checkpoints. External relationships are never fetched.
@@ -276,42 +292,151 @@ Standard conditional formatting and x14 data bars are supported; x14-only
 and custom icon sets are rejected.
 MinkExcel implements a subset of ExcelJS, not its complete API.
 
-### Model, CSV and streaming examples
+### Tables, names and model edits
 
-```ts
-import { Workbook, readWorkbook, readCsv, writeCsv, readWorkbookRows, writeWorkbookStream } from "minkexcel";
+```js
+import { Workbook } from "minkexcel";
 
 const book = new Workbook();
 const sheet = book.addWorksheet("Products");
-sheet.columns = [{ header: "SKU", key: "sku" }, { header: "Price", key: "price" }];
-sheet.addRow({ sku: "00123", price: 12.5 });
-book.definedNames.add("'Products'!$A$2", "ProductSku");
-sheet.getCell("A2").note = "A note";
-await sheet.protect("password"); // SHA-512 sheet protection
-sheet.unprotect();
-const editable = await readWorkbook(bytes, { preservePresentation: true });
-const csvBook = await readCsv('sku,price\n00123,12.5');
-const csv = await writeCsv(csvBook.getWorksheet(1)!);
-for await (const chunk of writeWorkbookStream([{ name: "Data", rows: [["SKU"], ["00123"]] }])) {
-  await destination.write(chunk);
-}
-for await (const row of readWorkbookRows(bytes)) console.log(row.sheetName, row.rowNumber, row.values);
+const table = sheet.addTable({
+  name: "ProductsTable",
+  ref: "A1",
+  columns: [{ name: "SKU" }, { name: "Price" }],
+  rows: [["00123", 12.5]],
+  style: { theme: "TableStyleMedium2", showRowStripes: true },
+});
+table.addRow(["00456", 25]);
+table.getColumn(1).style = { numFmt: "0.00" }; // Table indexes are zero-based.
+table.commit(); // Apply model changes to worksheet cells.
+sheet.getCell("A2").name = "ProductSku";
+console.log(book.definedNames.getRanges("ProductSku").ranges);
 ```
 
-`getWorksheet(number)` uses one-based position; `getWorksheetById`,
-`removeWorksheet` and `eachSheet` use stable sheet IDs. Insert, splice, duplicate
-and unmerge operations support safe data workbooks. Structural edits, renames
-and removals reject formula- or reference-bearing cases that cannot be adjusted
-safely. `fillFormula` emits explicit formulas or an array master; formulas are not calculated.
+`addTable` writes the initial table to its sheet. After changing a table's rows,
+columns, style, header/totals settings or `ref`, call `commit()`. Table edits use
+zero-based indexes; worksheet rows and columns remain one-based. `getTable`,
+`getTables` and `removeTable` manage the worksheet's table collection.
+`removeTable` removes table metadata; it does not clear the worksheet cells.
+Names are accessible through `cell.name`, `cell.names`, the cell's
+`addName`/`removeName`/`removeAllNames` methods and `book.definedNames`.
 
-The streaming writer accepts iterable or async iterable sheet sources and rows,
-producing STORE ZIP chunks. The reader accepts `Uint8Array`, `Blob` or a
-`RandomAccessSource`, incrementally reads values with bounded metadata, shared
-strings and row caches, and requires native raw DEFLATE support for compressed
-entries. It does not expose styles, media or hyperlink relationships. Preceding
-shared formula masters and array metadata are supported; forward shared masters
-and dataTable formulas are rejected. CRC validation completes only when the
-iterator is exhausted. CSV preserves strings and supports RFC-style quoting.
+`getWorksheet(number)` uses one-based position; `getWorksheetById`,
+`removeWorksheet` and `eachSheet` use stable sheet IDs. `insertRow`, `insertRows`,
+`spliceRows`, `spliceColumns`, `duplicateRow` and `unMergeCells` support safe data
+workbooks. Structural changes, worksheet renames and removals reject a workbook
+containing formulas, defined names, validation, tables, conditional formatting,
+image anchors, filters or print references that cannot be adjusted safely.
+This check can include references on other worksheets. Intact merges shift with
+insertions/deletions; edits that split a merge reject instead of rewriting it.
+
+`fillFormula(range, formula, results?, shareType?)` translates relative references.
+The default `shared` mode materializes explicit cell formulas; `array` writes an
+array master and supplied follower results. `results` accepts a flat or nested
+array or a `(row, column)` callback. Formulas are never calculated.
+
+Set `cell.note` to a string or supported note object, or use
+`sheet.addConditionalFormatting(...)` and `removeConditionalFormatting(...)`.
+Register PNG, JPEG or GIF bytes/base64 with `book.addImage(...)`, then attach its
+returned ID with `sheet.addImage(id, range)` or `addBackgroundImage(id)`.
+`await sheet.protect(password, options)` uses native Web Crypto SHA-512 with
+100,000 spins by default; `unprotect()` removes sheet protection. Sheet protection
+is an editing restriction, not file encryption. An empty password creates
+protection flags without a password hash.
+
+### CSV import and export
+
+```js
+import { readCsv, writeCsv } from "minkexcel";
+
+const book = await readCsv("sku,price\n00123,12.5", {
+  headers: true,
+  sheetName: "Products",
+  map: (value, column) => column === 2 ? Number(value) : value,
+});
+const sheet = book.getWorksheet("Products");
+if (!sheet) throw new Error("Products worksheet is missing.");
+console.log(sheet.getCell("A1").value); // "00123"
+const csv = await writeCsv(sheet, { delimiter: ";", lineEnding: "\n", bom: true });
+```
+
+`readCsv(input, options?, signal?)` accepts a string or UTF-8 `Uint8Array` and
+returns a workbook. Values remain strings unless `map(value, column, row)`
+converts them. Mapping positions are one-based; `headers: true` skips the first
+record and the mapped output rows start at one. The default sheet name is
+`Sheet1`, the delimiter is a comma, and headers are not skipped by default.
+Quoted delimiters, doubled quotes, multiline fields and a UTF-8 BOM are supported;
+malformed quotes or invalid UTF-8 reject.
+
+CSV read limits default to `fileBytes: 5_242_880`, `rows: 10_000`,
+`columns: 100`, and `cells: 100_000`. Unlike XLSX document-model imports, `rows`
+counts output records without a header allowance. `cells` counts parsed fields,
+including a skipped header, rather than a rectangular worksheet extent.
+
+`writeCsv(sheet, options?, signal?)` returns a string. Defaults are comma,
+CRLF line endings, inclusion of empty rows and no BOM. Set `includeEmptyRows`
+to false to skip blank rows. An export `map(value, row, column)` must return a
+string; its argument order differs from the import callback. Dates become ISO
+strings, rich text and hyperlinks become plain text, and formulas use supplied
+cached results (an absent result becomes an empty field). Excel number formats
+and worksheet presentation are not applied.
+
+### Incremental XLSX rows
+
+```js
+import { readWorkbookRows, writeWorkbookStream } from "minkexcel";
+
+const chunks = [];
+for await (const chunk of writeWorkbookStream([
+  { name: "Products", rows: [["SKU", "Price"], ["00123", 12.5]] },
+], { creator: "Product team" })) {
+  chunks.push(chunk);
+}
+const file = new Blob(chunks);
+for await (const row of readWorkbookRows(file)) {
+  console.log(row.sheetName, row.rowNumber, row.values[0]);
+}
+```
+
+This small example collects output in memory. For bounded output buffering,
+await writes to your file or network destination inside the loop instead.
+`writeWorkbookStream(sheets, options?, signal?)` accepts iterable or async
+iterable sheet sources and rows, producing STORE ZIP chunks with backpressure.
+Rows are zero-based value arrays, not worksheet `Row` objects. Writer options
+are `creator`, `date1904` (default false) and `sharedFormulas` (default 1,000).
+
+`readWorkbookRows(source, options?, signal?)` accepts `Uint8Array`, `Blob` or a
+`RandomAccessSource` with `size` and an async `read(offset, length)` that returns
+exactly the requested bytes. It does not accept a forward-only `ReadableStream`.
+Each result contains a sheet name, a one-based row number and **zero-based sparse**
+`values`, unlike the model's one-based `row.values` getter. The reader bounds
+metadata, shared strings and row/token buffers. It does not expose styles, media
+or hyperlink relationships. Compressed entries require native raw DEFLATE support.
+Preceding shared formula masters and array metadata are supported; forward shared
+masters and dataTable formulas reject. Rows observed before iterator completion
+are provisional: exhaust the iterator to finish XML and CRC validation.
+
+Streaming limits are separate from `ReadLimits`:
+
+| Option | Default |
+| --- | ---: |
+| `fileBytes`, `totalBytes` | 512 MiB each |
+| `entries` | 10,000 |
+| `entryBytes` | 128 MiB |
+| `compressionRatio` | 200 |
+| `rows`, `columns` | 1,048,576 rows; 16,384 columns |
+| `cells` | 10,000,000 parsed cells per worksheet |
+| `sharedStringsBytes` | 16 MiB |
+| `metadataBytes` | 2 MiB |
+| `rowBytes` | 1 MiB |
+| `chunkBytes` | 65,536 bytes |
+| `sharedFormulas` | 1,000 masters per worksheet |
+
+Streaming `rows` is the maximum row position, without the document reader's
+header allowance. `totalBytes` also independently caps cumulative expanded
+shared-formula characters across the workbook. All limits must be finite nonnegative safe integers, except
+`compressionRatio` must be positive and `chunkBytes` must be a positive integer.
+
 
 Export uses the standard `CompressionStream("deflate")` API and removes its
 zlib envelope to obtain raw ZIP DEFLATE. ZIP headers and checksums are owned by
@@ -346,7 +471,7 @@ Limits apply together. A worksheet with a header and 1,000 data rows across
 100 columns has an extent of 100,100 cells, exceeding the default cell limit.
 Increase `cells` explicitly when that layout is expected:
 
-```ts
+```js
 import { readWorkbook, XlsxError, XlsxLimitError } from "minkexcel";
 
 try {
@@ -372,9 +497,10 @@ its CRC32. Import limits do not apply to export.
 
 ### Edit an existing template
 
-```ts
+```js
 const book = await readWorkbook(templateBytes, { preserveTemplate: true });
-const sheet = book.getWorksheet(1)!;
+const sheet = book.getWorksheet(1);
+if (!sheet) throw new Error("Template worksheet is missing.");
 book.creator = "PCSTI ERP";
 book.modified = new Date();
 
@@ -412,10 +538,14 @@ relationships may be retained but are never fetched.
 
 `getWorksheet` accepts an exact name or a one-based numeric worksheet position.
 `actualRowCount` counts populated rows; `rowCount` is the furthest created row.
+`actualColumnCount` and `actualCellCount` count populated columns/cells rather
+than their last positions. Row and worksheet iteration also accept
+`{ includeEmpty: true }`; this visits and can create missing entries through the
+current extent.
 Use `eachRow` for sparse imports instead of treating `actualRowCount` as the last
 row number:
 
-```ts
+```js
 sheet.eachRow((row, number) => {
   if (number > 1) console.log(row.values);
 });
@@ -430,9 +560,12 @@ sheet.getColumn(3).eachCell({ includeEmpty: true }, (cell) => {
 
 ### Cancellation
 
-Both operations accept an optional `AbortSignal`:
+All six I/O APIs accept an optional `AbortSignal`: `readWorkbook`,
+`writeWorkbook`, `readCsv`, `writeCsv`, `readWorkbookRows` and
+`writeWorkbookStream`. Pass it after the options argument, except for
+`writeWorkbook(book, signal?)`:
 
-```ts
+```js
 const controller = new AbortController();
 const signal = controller.signal;
 
@@ -567,6 +700,10 @@ and [recorded values](benchmarks/reliability.json).
 
 ## Development
 
+Public API performance coverage is available through `npm run bench:api` and
+`npm run bench:api:node`. See [the API benchmark suite](benchmarks/API.md) for
+the runtime member inventory, grouped workloads, methodology and recorded results.
+
 All participants are expected to follow the
 [Code of Conduct](https://github.com/accntech/minkexcel/blob/main/CODE_OF_CONDUCT.md).
 
@@ -576,7 +713,3 @@ for build, test, browser harness and benchmark commands.
 ## License
 
 Released under the [MIT License](LICENSE).
-
-Public API performance coverage is available through `npm run bench:api` and
-`npm run bench:api:node`. See [the API benchmark suite](benchmarks/API.md) for
-the runtime member inventory, grouped workloads, methodology and recorded results.

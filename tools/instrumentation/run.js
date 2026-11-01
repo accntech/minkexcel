@@ -9,7 +9,7 @@ const directory = await mkdtemp(join(tmpdir(), 'minkexcel-coverage-'));
 try {
 	await rm(output, { force: true });
 	// Integration tests exercise the actual package build and API inventory too.
-	for (const name of ['src', 'tests', 'benchmarks', 'dist', 'types', 'scripts', 'package.json'])
+	for (const name of ['src', 'tests', 'benchmarks', 'dist', 'types', 'scripts', 'package.json', 'README.md'])
 		await cp(join(root, name), join(directory, name), { recursive: true });
 	for (const name of await readdir(join(root, 'src'))) {
 		if (!name.endsWith('.js')) continue;

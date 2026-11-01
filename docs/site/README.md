@@ -136,3 +136,9 @@ CC BY 4.0; attribution is visible in the site footer and recorded in
 `assets/licenses/Solar-ATTRIBUTION.md`.
 
 The GitHub repository link uses the official [Primer Octicons `mark-github-24`](https://github.com/primer/octicons/blob/main/icons/mark-github-24.svg) SVG, embedded in `icons.mjs` with `currentColor`. Its MIT license is recorded in `assets/licenses/Octicons-LICENSE.txt`.
+
+The benchmark page also loads the public API workload records and controlled
+JavaScript export comparisons from `benchmarks/api-results*.json` and
+`benchmarks/export-js-optimization*.json`. The builder copies these records into
+`data/` and includes the tables in `llms-full.txt`. Rebuild after updating any
+benchmark record; the docs workflow watches benchmark JSON files.

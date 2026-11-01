@@ -62,9 +62,12 @@ bun run test
 ```
 
 The build uses Node.js builtins to copy plain JavaScript ES modules from `src/`
-and maintained TypeScript declarations from `types/` into `dist/`. It requires
+and maintained TypeScript declarations from `types/` into a clean `dist/`. It requires
 no package installation, compiler or bundler. Keep `types/` aligned with changes
-to the JavaScript public API; declarations are maintained separately.
+to the JavaScript public API; declarations are maintained separately. The build
+checks that every source module has a matching declaration file, but it does not
+type-check declaration contents or generate them. A successful copy build alone
+does not prove the declarations match runtime behavior.
 Install optional tools with `bun install --cwd tools --frozen-lockfile --ignore-scripts`
 when running browser, interoperability or instrumented coverage checks.
 Unit tests and synthetic workbook fixtures live in `tests/`; unit tests can also
@@ -86,7 +89,8 @@ bun run test:health
 ```
 
 This runs the unit suite against instrumented temporary copies of `src/` and
-`tests/`, then checks `src/` for unused code, duplication and health findings.
+`tests/` and their benchmark/package fixtures, then checks `src/` for unused
+code, duplication and health findings.
 The original source files stay untouched. Istanbul records statement, function
 and branch hits against the original source paths in
 `build/coverage/coverage-final.json`. The report is generated from scratch;
@@ -136,9 +140,12 @@ and edited synthetic payroll templates with comments, protection and layout.
 The command asserts MinkExcel's expected behavior and records the comparison in
 `benchmarks/reliability.json`.
 
-Push, pull request and release workflows run build, unit, tree-shaking,
-interoperability, browser and packaging checks. Timing benchmarks run separately
-because hardware and runtime load affect results.
+Push, pull request and release package workflows run build, unit, tree-shaking,
+the basic interoperability/integrity command, browser and packaging checks.
+Run `test:interop:features` and `test:interop:io` explicitly for the broader
+presentation, CSV and streaming comparisons. The separate documentation workflow
+runs the site browser checks. Timing benchmarks run separately because hardware
+and runtime load affect results.
 
 ## Benchmarks
 

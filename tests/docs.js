@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { chromium, expect } from '../tools/node_modules/@playwright/test/index.mjs';
 import { strict as assert } from 'node:assert';
 import { existsSync } from 'node:fs';
@@ -5,6 +6,8 @@ import { mkdir, stat } from 'node:fs/promises';
 import { resolve, extname } from 'node:path';
 
 assert.ok(existsSync('build/docs/index.html'), 'Documentation must build a static index page.');
+assert.ok(existsSync('build/docs/data/api-results.json'), 'Documentation must publish public API benchmark records.');
+assert.ok(existsSync('build/docs/data/export-js-optimization-node.json'), 'Documentation must publish controlled optimization records.');
 const root = resolve('build/docs');
 const server = Bun.serve({
   hostname: '127.0.0.1', port: 0,
@@ -45,6 +48,19 @@ try {
     await expect(page).toHaveURL(`${base}${directory}?from=bookmark#main`);
     await expect(page.locator('h1')).toBeVisible();
   }
+  await page.goto(`${base}api/`);
+  for (const id of ['csv', 'streaming', 'tables', 'defined-names']) {
+    const examples = await page.locator(`#${id} .code-block`).all();
+    let executed = 0;
+    for (const block of examples) {
+      if ((await block.locator('.code-heading > span').first().innerText()) !== 'JavaScript') continue;
+      const text = (await block.locator('pre code').innerText()).replaceAll('from "minkexcel"', `from "${new URL('../src/index.js', import.meta.url).href}"`);
+      const result = spawnSync('node', ['--input-type=module', '-e', text], {encoding: 'utf8'});
+      assert.equal(result.status, 0, `Standalone ${id} example executes against the implementation: ${result.stderr}`);
+      executed++;
+    }
+    assert.ok(executed > 0, `At least one runnable ${id} example is verified`);
+  }
   const searchIndex = await (await page.request.get(`${base}search.json`)).json();
   assert.ok(searchIndex.every((entry                  ) => !entry.href.includes('.html')), 'Search links use clean URLs');
   const llmResponse = await page.request.get(`${base}llms-full.txt`);
@@ -70,6 +86,15 @@ try {
       assert.ok(measurements.includes(`| ${expected} |`), `Embedded ${dataset.metadata.runtime} ${row.workload}/${row.rows} results match their recorded data`);
     }
   }
+  for (const filename of ['api-results.json', 'api-results-node.json', 'export-js-optimization-bun.json', 'export-js-optimization-node.json', 'export-js-optimization.json']) {
+    const response = await page.request.get(`${base}data/${filename}`);
+    assert.equal(response.status(), 200, `Recorded benchmark download exists: ${filename}`);
+    const data = await response.json();
+    assert.deepEqual(data, await Bun.file(`benchmarks/${filename}`).json(), 'Published benchmark records match source files');
+    for (const row of data.results ?? []) {
+      if (row.id) assert.ok(llmText.includes(row.id), `Agent guide preserves workload ${row.id}`);
+    }
+  }
   const standardResponse = await page.request.get(`${base}llms.txt`);
   assert.equal(standardResponse.status(), 200);
   const llmsIndex = await standardResponse.text();
@@ -83,6 +108,12 @@ try {
   for (const slug of ['index', 'getting-started', 'installation', 'api', 'comparison', 'benchmarks']) {
     await page.goto(`${base}${slug === 'index' ? '' : slug + '/'}`);
     await expect(page.locator('head link[rel="describedby"]')).toHaveAttribute('href', slug === 'index' ? 'llms.txt' : '../llms.txt');
+    for (const block of await page.locator('.code-block').all()) {
+      if ((await block.locator('.code-heading > span').first().innerText()) !== 'JavaScript') continue;
+      const example = await block.locator('pre code').innerText();
+      const checked = spawnSync('node', ['--input-type=module', '--check'], { input: example, encoding: 'utf8' });
+      assert.equal(checked.status, 0, `${slug}: JavaScript example parses without a compiler: ${checked.stderr}`);
+    }
     for (const example of await page.locator('pre code').allTextContents()) {
       assert.ok(llmText.includes(example), `Self-contained guide preserves the ${slug} example verbatim`);
     }
@@ -282,8 +313,8 @@ try {
   await fallbackContext.addInitScript(() => { Object.defineProperty(HTMLElement.prototype, 'showPopover', { value: undefined }); });
   const fallback = await fallbackContext.newPage();
   await fallback.goto(`${base}benchmarks/`);
-  await expect(fallback.getByLabel('Runtime')).toBeVisible();
-  await fallback.getByLabel('Runtime').selectOption('node');
+  await expect(fallback.locator('#runtime')).toBeVisible();
+  await fallback.locator('#runtime').selectOption('node');
   await expect(fallback.locator('#chart-caption')).toContainText('Node');
   await fallbackContext.close();
   const bun = await Bun.file('benchmarks/matrix.json').json();

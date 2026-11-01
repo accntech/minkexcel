@@ -6,6 +6,8 @@ Install with `npm install minkexcel`. The package is ESM-only and includes TypeS
 
 Important behavior:
 
+- MinkExcel has zero direct or transitive runtime npm dependencies. ExcelJS 4.4.0 declares nine direct runtime dependencies plus transitive dependencies; see its versioned package manifest linked in the implementation comparison. MinkExcel uses built-in web APIs; contributor-only tools are separate and are not installed by library consumers.
+
 - Import extracts values by default. ReadOptions extends ReadLimits with mutually exclusive preserveTemplate and preservePresentation (both default false). Opt in to retain original archive parts for cell value edits, including formatting, layout, comments and protection. Template mode does not reconstruct style/layout getters; structural and presentation edits throw XlsxError. Presentation mode reconstructs supported editable workbook features.
 - Formulas are not calculated. Supply a cached result when creating formula cells.
 - Row and column positions are one-based. Arrays passed to `addRow` or assigned to `row.values` are zero-based; reading `row.values` returns a one-based sparse array. Cell addresses use uppercase letters, such as `A1`.
@@ -19,6 +21,12 @@ Important behavior:
 ## Documentation
 
 - [Complete self-contained guide](llms-full.txt): Installation, all examples, full public API and types, import limits, errors, ExcelJS comparison and complete recorded benchmark tables in one file. Read this when other documentation cannot be fetched.
+- [CSV options](api/#csv): Mapping, formatting loss and CSV-specific limits.
+- [Streaming options](api/#streaming): Incremental rows, input sources, output buffering and complete-iteration validation.
+- [Table edits](api/#tables): Zero-based table indexes and commit behavior.
+- [Defined names](api/#defined-names): Workbook and cell naming APIs.
+- [Structural edits](api/#structure): Guarded insert/splice/duplicate operations and formula filling.
+- [API benchmark coverage](benchmarks/#api-results): Recorded workloads for every public runtime API.
 - [Introduction](./): Project motivation, design priorities and intended scope.
 - [Getting started](getting-started/): Export and import examples, browser downloads, Node.js files, indexing conventions and formatting.
 - [Installation](installation/): Package installation, ESM imports, runtime requirements and verified environments.
