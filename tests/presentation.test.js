@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { Workbook, readWorkbook, writeWorkbook } from '../src/index.js';
-import { unzip } from './helpers.js';
+import { modifiedFixture, unzip } from './helpers.js';
 
 test('exports and imports rich formatting through an editable presentation model', async () => {
  const book = new Workbook(), sheet = book.addWorksheet('Styled');
@@ -30,6 +30,29 @@ test('roundtrips rich text and hyperlink values without changing value-only defa
  const rich = (await readWorkbook(bytes, { preservePresentation: true }       )).worksheets[0];
  expect(rich.getCell('A1').value).toEqual(sheet.getCell('A1').value); expect(rich.getCell('B1').value).toEqual(sheet.getCell('B1').value);
 });
+
+for (const storage of ['shared', 'inline']) {
+ for (const prefix of ['', 'prefix &amp; _x005F_x0041_ ']) {
+  test(`preserves ${prefix ? 'nonempty' : 'empty'} plain text before ${storage} rich-text runs`, async () => {
+   const content = `<t xml:space="preserve">${prefix}</t><r><rPr><b/></rPr><t>rich</t></r><r><t xml:space="preserve"> tail</t></r>`;
+   const cell = storage === 'shared' ? '<c r="A1" t="s"><v>0</v></c>' : `<c r="A1" t="inlineStr"><is>${content}</is></c>`;
+   const bytes = await modifiedFixture({
+    'xl/sharedStrings.xml': `<sst count="1" uniqueCount="1"><si>${content}</si></sst>`,
+    'xl/worksheets/sheet1.xml': `<worksheet><sheetData><row r="1">${cell}</row></sheetData></worksheet>`
+   });
+   const plainPrefix = prefix ? 'prefix & _x0041_ ' : '';
+   const expected = { richText: [{ text: plainPrefix }, { text: 'rich', font: { bold: true } }, { text: ' tail' }] };
+   expect((await readWorkbook(bytes)).worksheets[0].getCell('A1').value).toBe(`${plainPrefix}rich tail`);
+   for (const signal of [undefined, new AbortController().signal]) {
+    const imported = await readWorkbook(bytes, { preservePresentation: true }, signal);
+    expect(imported.worksheets[0].getCell('A1').value).toEqual(expected);
+    const exported = await writeWorkbook(imported);
+    expect((await readWorkbook(exported, { preservePresentation: true })).worksheets[0].getCell('A1').value).toEqual(expected);
+    expect((await readWorkbook(exported)).worksheets[0].getCell('A1').value).toBe(`${plainPrefix}rich tail`);
+   }
+  });
+ }
+}
 
 test('roundtrips workbook, view and print controls with editable layout', async () => {
  const book=new Workbook();book.properties.date1904=true;book.title='Report';book.company='Company';book.lastPrinted=new Date('2026-11-01T00:00:00Z');

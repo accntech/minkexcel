@@ -200,10 +200,12 @@ async function styleInformation(rels, context) {
     return readStyleTable(await context.readPart(relation.target));
 }
 function richString(node, presentation) {
-    const runs = children(node, 'r');
-    if (!presentation || !runs.length)
+    const runs = node.children.filter(entry => entry.name === 't' || entry.name === 'r');
+    if (!presentation || !runs.some(run => run.name === 'r'))
         return stringText(node);
     return { richText: runs.map(run => {
+            if (run.name === 't')
+                return { text: decodeExcelText(run.text) };
             const properties = child(run, 'rPr');
             return { text: stringText(run), ...(properties ? { font: parseFont(properties) } : {}) };
         }) };
