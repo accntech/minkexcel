@@ -1,5 +1,6 @@
 import { Workbook, XlsxError, XlsxLimitError, cellAddress, parseAddress } from './model.js';
 import { validateImportLimit } from './limits.js';
+import { isDateFormat } from './date-format.js';
 import { readCentralHeader } from './zip-headers.js';
 import { checkpoint } from './async.js';
 import { sharedFormula } from './formula.js';
@@ -579,12 +580,11 @@ class RowTokens {
         return result;
     }
 }
-function dateFormat(format) { return /[ymdhs]/i.test(format.replace(/"[^"]*"|\\.|\[(?![hms]+\])[^\]]*\]/gi, '')); }
 function dateStyles(document) {
     const custom = new Map(children(child(document, 'numFmts') ?? { name: '', attributes: {}, text: '', children: [] }, 'numFmt').map(node => [Number(node.attributes.numFmtId), node.attributes.formatCode]));
     return (child(document, 'cellXfs')?.children ?? []).map(node => {
         const id = Number(node.attributes.numFmtId);
-        return (id >= 14 && id <= 22) || (id >= 45 && id <= 47) || dateFormat(custom.get(id) ?? '');
+        return isDateFormat(id, custom.get(id));
     });
 }
 function numberValue(raw) {

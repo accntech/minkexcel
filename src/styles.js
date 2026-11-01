@@ -1,4 +1,5 @@
 import { XlsxError } from './model-address.js';
+import { isDateFormat } from './date-format.js';
 import { attributes, child, children, declaration, spreadsheetNamespace, xml } from './xml.js';
 export function colorXml(tag, color) {
     if (!color)
@@ -196,7 +197,6 @@ function parseProtection(node) {
     return result;
 }
 const builtins = new Map([[0, 'General'], [1, '0'], [2, '0.00'], [3, '#,##0'], [4, '#,##0.00'], [9, '0%'], [10, '0.00%'], [11, '0.00E+00'], [12, '# ?/?'], [13, '# ??/??'], [14, 'mm-dd-yy'], [15, 'd-mmm-yy'], [16, 'd-mmm'], [17, 'mmm-yy'], [18, 'h:mm AM/PM'], [19, 'h:mm:ss AM/PM'], [20, 'h:mm'], [21, 'h:mm:ss'], [22, 'm/d/yy "h:mm"'], [37, '#,##0 ;(#,##0)'], [38, '#,##0 ;[Red](#,##0)'], [39, '#,##0.00;(#,##0.00)'], [40, '#,##0.00;[Red](#,##0.00)'], [45, 'mm:ss'], [46, '[h]:mm:ss'], [47, 'mmss.0'], [48, '##0.0E+0'], [49, '@']]);
-function isDateFormat(format) { return /[ymdhs]/i.test(format.replace(/"[^"]*"|\\.|\[(?![hms]+\])[^\]]*\]/gi, '')); }
 function differentialXml(style) {
     return `<dxf>${style.font ? fontXml(style.font) : ''}${style.fill ? fillXml(style.fill) : ''}${style.border ? borderXml(style.border) : ''}${style.numFmt ? `<numFmt numFmtId="164" formatCode="${xml(style.numFmt)}"/>` : ''}${alignmentXml(style.alignment)}${protectionXml(style.protection)}</dxf>`;
 }
@@ -297,5 +297,8 @@ export function readStyleTable(root) {
             result.protection = parseProtection(protection);
         return result;
     });
-    return { styles, differentialStyles: (child(root, 'dxfs')?.children ?? []).map(parseDifferential), dateStyles: records.map(node => isDateFormat(formats.get(Number(node.attributes.numFmtId)) ?? '')) };
+    return { styles, differentialStyles: (child(root, 'dxfs')?.children ?? []).map(parseDifferential), dateStyles: records.map(node => {
+        const id = Number(node.attributes.numFmtId);
+        return isDateFormat(id, formats.get(id));
+    }) };
 }
