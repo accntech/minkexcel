@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.3.1] — 2026-11-01
+
+### Fixed
+
+- Preserve mixed plain text and rich text when importing shared strings and inline strings.
+- Recognize regional built-in Excel date formats when importing workbooks, including streaming imports.
+
+### Changed
+
+- Expanded API guides, documentation examples and published benchmark coverage.
+- Updated the package icon.
+
 ## [0.3.0] — 2026-11-01
 
 ### Changed
@@ -29,4 +41,5 @@
 
 See [benchmark methodology](benchmarks/API.md), [controlled Node samples](benchmarks/export-js-optimization-node.json), [controlled Bun samples](benchmarks/export-js-optimization-bun.json) and [before/after validation](benchmarks/export-js-optimization.json).
 
+[0.3.1]: https://github.com/accntech/minkexcel/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/accntech/minkexcel/compare/v0.2.0...v0.3.0
