@@ -138,6 +138,11 @@ because hardware and runtime load affect results.
 
 ## Benchmarks
 
+For coverage of every public runtime API, run `npm run bench:api` and then
+`npm run bench:api:node`. See [API benchmark methodology](benchmarks/API.md)
+for the coverage inventory, workload units, options and raw result files.
+Build before running the benchmark integration tests.
+
 Run on an otherwise idle machine after building. Run commands sequentially;
 concurrent benchmarks distort timings. Set `XLSX_BENCH_ITERATIONS` to change the
 sample count (default seven for the workload matrix). The recorded comparisons

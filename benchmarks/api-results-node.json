@@ -1,0 +1,2915 @@
+{
+  "metadata": {
+    "date": "2026-11-01T01:41:59.026Z",
+    "runtime": "Node 24.12.0",
+    "platform": "darwin arm64",
+    "cpu": "Apple M4 Pro",
+    "version": "0.2.0",
+    "commit": "d58b9610484d83137e558938fc37768e390039b5",
+    "dirty": true,
+    "iterations": 7,
+    "warmups": 1,
+    "sizes": [
+      100,
+      1000,
+      10000
+    ],
+    "timing": "run only; fresh setup and verification outside timing; serial execution",
+    "units": "nsPerOperation is per declared workload unit, not per covered member; grouped cases cannot isolate individual member costs",
+    "scope": "runtime exports and public class members; overloads grouped, types erased; no timing thresholds or ExcelJS comparison"
+  },
+  "coverage": {
+    "members": 174,
+    "cases": 144,
+    "inventory": [
+      "Cell.addName",
+      "Cell.address",
+      "Cell.alignment",
+      "Cell.border",
+      "Cell.column",
+      "Cell.constructor",
+      "Cell.dataValidation",
+      "Cell.fill",
+      "Cell.font",
+      "Cell.hyperlink",
+      "Cell.master",
+      "Cell.name",
+      "Cell.names",
+      "Cell.note",
+      "Cell.numFmt",
+      "Cell.protection",
+      "Cell.removeAllNames",
+      "Cell.removeName",
+      "Cell.resolvedStyle",
+      "Cell.row",
+      "Cell.style",
+      "Cell.text",
+      "Cell.value",
+      "Column.alignment",
+      "Column.border",
+      "Column.collapsed",
+      "Column.constructor",
+      "Column.eachCell",
+      "Column.fill",
+      "Column.font",
+      "Column.header",
+      "Column.hidden",
+      "Column.key",
+      "Column.letter",
+      "Column.numFmt",
+      "Column.number",
+      "Column.outlineLevel",
+      "Column.protection",
+      "Column.sheet",
+      "Column.style",
+      "Column.width",
+      "DefinedNames.add",
+      "DefinedNames.addEx",
+      "DefinedNames.constructor",
+      "DefinedNames.getNames",
+      "DefinedNames.getNamesEx",
+      "DefinedNames.getRanges",
+      "DefinedNames.model",
+      "DefinedNames.remove",
+      "DefinedNames.removeAllNames",
+      "DefinedNames.removeEx",
+      "Row.actualCellCount",
+      "Row.addPageBreak",
+      "Row.alignment",
+      "Row.border",
+      "Row.cellCount",
+      "Row.cells",
+      "Row.collapsed",
+      "Row.constructor",
+      "Row.eachCell",
+      "Row.fill",
+      "Row.font",
+      "Row.getCell",
+      "Row.height",
+      "Row.hidden",
+      "Row.numFmt",
+      "Row.number",
+      "Row.outlineLevel",
+      "Row.protection",
+      "Row.sheet",
+      "Row.style",
+      "Row.values",
+      "Table.addColumn",
+      "Table.addRow",
+      "Table.commit",
+      "Table.constructor",
+      "Table.getColumn",
+      "Table.headerRow",
+      "Table.model",
+      "Table.name",
+      "Table.ref",
+      "Table.removeColumns",
+      "Table.removeRows",
+      "Table.sheet",
+      "Table.style",
+      "Table.totalsRow",
+      "Workbook.addImage",
+      "Workbook.addWorksheet",
+      "Workbook.calcProperties",
+      "Workbook.category",
+      "Workbook.company",
+      "Workbook.constructor",
+      "Workbook.created",
+      "Workbook.creator",
+      "Workbook.definedNames",
+      "Workbook.description",
+      "Workbook.eachSheet",
+      "Workbook.getImage",
+      "Workbook.getWorksheet",
+      "Workbook.getWorksheetById",
+      "Workbook.keywords",
+      "Workbook.lastModifiedBy",
+      "Workbook.lastPrinted",
+      "Workbook.manager",
+      "Workbook.media",
+      "Workbook.modified",
+      "Workbook.properties",
+      "Workbook.removeWorksheet",
+      "Workbook.subject",
+      "Workbook.theme",
+      "Workbook.title",
+      "Workbook.views",
+      "Workbook.worksheets",
+      "Worksheet.actualColumnCount",
+      "Worksheet.actualRowCount",
+      "Worksheet.addBackgroundImage",
+      "Worksheet.addConditionalFormatting",
+      "Worksheet.addImage",
+      "Worksheet.addRow",
+      "Worksheet.addRows",
+      "Worksheet.addTable",
+      "Worksheet.autoFilter",
+      "Worksheet.backgroundImageId",
+      "Worksheet.colBreaks",
+      "Worksheet.columnCount",
+      "Worksheet.columnDefinitions",
+      "Worksheet.columns",
+      "Worksheet.conditionalFormattings",
+      "Worksheet.constructor",
+      "Worksheet.duplicateRow",
+      "Worksheet.eachRow",
+      "Worksheet.fillFormula",
+      "Worksheet.getBackgroundImageId",
+      "Worksheet.getCell",
+      "Worksheet.getColumn",
+      "Worksheet.getImages",
+      "Worksheet.getRow",
+      "Worksheet.getTable",
+      "Worksheet.getTables",
+      "Worksheet.headerFooter",
+      "Worksheet.id",
+      "Worksheet.images",
+      "Worksheet.insertRow",
+      "Worksheet.insertRows",
+      "Worksheet.mergeCells",
+      "Worksheet.merges",
+      "Worksheet.name",
+      "Worksheet.pageSetup",
+      "Worksheet.properties",
+      "Worksheet.protect",
+      "Worksheet.removeConditionalFormatting",
+      "Worksheet.removeTable",
+      "Worksheet.rowBreaks",
+      "Worksheet.rowCount",
+      "Worksheet.rows",
+      "Worksheet.sheetProtection",
+      "Worksheet.spliceColumns",
+      "Worksheet.spliceRows",
+      "Worksheet.state",
+      "Worksheet.tables",
+      "Worksheet.unMergeCells",
+      "Worksheet.unprotect",
+      "Worksheet.views",
+      "Worksheet.workbook",
+      "XlsxError._tag",
+      "XlsxError.constructor",
+      "XlsxLimitError._tag",
+      "XlsxLimitError.constructor",
+      "readCsv",
+      "readWorkbook",
+      "readWorkbookRows",
+      "writeCsv",
+      "writeWorkbook",
+      "writeWorkbookStream"
+    ]
+  },
+  "results": [
+    {
+      "id": "model/workbook/construct-1000",
+      "covers": [
+        "Workbook.constructor"
+      ],
+      "operations": 1000,
+      "samplesMs": [
+        0.08683300000001282,
+        0.07262499999998795,
+        0.0665000000000191,
+        0.07650000000001,
+        0.06887500000001978,
+        0.06870800000001509,
+        0.0686669999999765
+      ],
+      "medianMs": 0.06887500000001978,
+      "nsPerOperation": 68.87500000001978
+    },
+    {
+      "id": "model/worksheet/construct-1000",
+      "covers": [
+        "Worksheet.constructor",
+        "Worksheet.workbook",
+        "Worksheet.id"
+      ],
+      "operations": 1000,
+      "samplesMs": [
+        0.163250000000005,
+        0.11225000000001728,
+        0.11212499999999181,
+        0.11270799999999781,
+        0.11275000000000546,
+        0.11616699999999014,
+        0.11575000000001978
+      ],
+      "medianMs": 0.11275000000000546,
+      "nsPerOperation": 112.75000000000546
+    },
+    {
+      "id": "model/row/construct-1000",
+      "covers": [
+        "Row.constructor",
+        "Row.sheet",
+        "Row.number"
+      ],
+      "operations": 1000,
+      "samplesMs": [
+        0.07566700000000992,
+        0.05020799999999781,
+        0.045708000000018956,
+        0.04504200000002356,
+        0.04487499999999045,
+        0.04562500000000114,
+        0.045000000000015916
+      ],
+      "medianMs": 0.04562500000000114,
+      "nsPerOperation": 45.62500000000114
+    },
+    {
+      "id": "model/column/construct-1000",
+      "covers": [
+        "Column.constructor",
+        "Column.sheet",
+        "Column.number",
+        "Column.letter"
+      ],
+      "operations": 1000,
+      "samplesMs": [
+        0.109958000000006,
+        0.07399999999998386,
+        0.07120800000001282,
+        0.0690829999999778,
+        0.07016699999999787,
+        0.06770800000001032,
+        0.06683300000000258
+      ],
+      "medianMs": 0.07016699999999787,
+      "nsPerOperation": 70.16699999999787
+    },
+    {
+      "id": "model/cell/construct-1000",
+      "covers": [
+        "Cell.constructor",
+        "Cell.row",
+        "Cell.column",
+        "Cell.address"
+      ],
+      "operations": 1000,
+      "samplesMs": [
+        0.08887499999997317,
+        0.06258300000001782,
+        0.06183299999997871,
+        0.0595000000000141,
+        0.05983299999999758,
+        0.05979100000001836,
+        0.08299999999999841
+      ],
+      "medianMs": 0.06183299999997871,
+      "nsPerOperation": 61.83299999997871
+    },
+    {
+      "id": "model/errors/XlsxError-construct-1000",
+      "covers": [
+        "XlsxError.constructor",
+        "XlsxError._tag"
+      ],
+      "operations": 1000,
+      "samplesMs": [
+        1.8259589999999832,
+        1.8867500000000064,
+        1.8893750000000011,
+        1.8280420000000106,
+        1.8360420000000204,
+        1.8225830000000087,
+        1.8404580000000124
+      ],
+      "medianMs": 1.8360420000000204,
+      "nsPerOperation": 1836.0420000000204
+    },
+    {
+      "id": "model/errors/XlsxLimitError-construct-1000",
+      "covers": [
+        "XlsxLimitError.constructor",
+        "XlsxLimitError._tag"
+      ],
+      "operations": 1000,
+      "samplesMs": [
+        2.1064999999999827,
+        2.110291000000018,
+        2.182916000000006,
+        2.098084,
+        2.106290999999999,
+        2.1344170000000133,
+        2.1454169999999806
+      ],
+      "medianMs": 2.110291000000018,
+      "nsPerOperation": 2110.291000000018
+    },
+    {
+      "id": "model/workbook/metadata",
+      "covers": [
+        "Workbook.creator",
+        "Workbook.lastModifiedBy",
+        "Workbook.created",
+        "Workbook.modified",
+        "Workbook.lastPrinted",
+        "Workbook.title",
+        "Workbook.subject",
+        "Workbook.description",
+        "Workbook.keywords",
+        "Workbook.category",
+        "Workbook.company",
+        "Workbook.manager",
+        "Workbook.calcProperties",
+        "Workbook.properties",
+        "Workbook.views",
+        "Workbook.theme"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.001999999999981128,
+        0.001333000000016682,
+        0.0007919999999899119,
+        0.0007919999999899119,
+        0.0007500000000106866,
+        0.0007500000000106866,
+        0.0007080000000030395
+      ],
+      "medianMs": 0.0007919999999899119,
+      "nsPerOperation": 791.9999999899119
+    },
+    {
+      "id": "model/workbook/sheets-add-100",
+      "covers": [
+        "Workbook.addWorksheet",
+        "Workbook.worksheets"
+      ],
+      "operations": 100,
+      "samplesMs": [
+        0.2510000000000048,
+        0.2822500000000048,
+        0.19008300000001555,
+        0.180499999999995,
+        0.19212500000000432,
+        0.16975000000002183,
+        0.17462499999999181
+      ],
+      "medianMs": 0.19008300000001555,
+      "nsPerOperation": 1900.8300000001555
+    },
+    {
+      "id": "model/workbook/sheets-lookup",
+      "covers": [
+        "Workbook.getWorksheet",
+        "Workbook.getWorksheetById"
+      ],
+      "operations": 300,
+      "samplesMs": [
+        0.06741600000000858,
+        0.08083300000001259,
+        0.06012499999999932,
+        0.05629199999998491,
+        0.06579099999999016,
+        0.05562499999999204,
+        0.06216699999998809
+      ],
+      "medianMs": 0.06216699999998809,
+      "nsPerOperation": 207.22333333329365
+    },
+    {
+      "id": "model/workbook/eachSheet-100",
+      "covers": [
+        "Workbook.eachSheet"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.003333999999995285,
+        0.0028750000000172804,
+        0.0028329999999812117,
+        0.0029169999999965057,
+        0.008916999999996733,
+        0.0011249999999733973,
+        0.0010000000000047748
+      ],
+      "medianMs": 0.0028750000000172804,
+      "nsPerOperation": 2875.0000000172804
+    },
+    {
+      "id": "model/workbook/removeWorksheet",
+      "covers": [
+        "Workbook.removeWorksheet"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.0017500000000154614,
+        0.0009579999999971278,
+        0.004084000000005972,
+        0.006208999999984144,
+        0.001125000000001819,
+        0.0007080000000030395,
+        0.0006250000000136424
+      ],
+      "medianMs": 0.001125000000001819,
+      "nsPerOperation": 1125.000000001819
+    },
+    {
+      "id": "model/worksheet/rename",
+      "covers": [
+        "Worksheet.name"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.0011669999999810443,
+        0.0005419999999958236,
+        0.0004999999999881766,
+        0.00045800000000895125,
+        0.0004589999999780048,
+        0.0004590000000064265,
+        0.0003749999999911324
+      ],
+      "medianMs": 0.0004590000000064265,
+      "nsPerOperation": 459.0000000064265
+    },
+    {
+      "id": "model/worksheet/layout",
+      "covers": [
+        "Worksheet.views",
+        "Worksheet.pageSetup",
+        "Worksheet.headerFooter",
+        "Worksheet.properties",
+        "Worksheet.state",
+        "Worksheet.rowBreaks",
+        "Worksheet.colBreaks",
+        "Worksheet.autoFilter"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.002292000000011285,
+        0.0009579999999971278,
+        0.0006250000000136424,
+        0.0007090000000005148,
+        0.0006249999999852207,
+        0.0006659999999953925,
+        0.0005409999999983484
+      ],
+      "medianMs": 0.0006659999999953925,
+      "nsPerOperation": 665.9999999953925
+    },
+    {
+      "id": "model/worksheet/getRow-create-1000",
+      "covers": [
+        "Worksheet.getRow",
+        "Worksheet.rows"
+      ],
+      "operations": 1000,
+      "samplesMs": [
+        0.06737499999999841,
+        0.07495799999998098,
+        0.06983299999998849,
+        0.057959000000010974,
+        0.052917000000007874,
+        0.05287500000000023,
+        0.05241600000002222
+      ],
+      "medianMs": 0.057959000000010974,
+      "nsPerOperation": 57.959000000010974
+    },
+    {
+      "id": "model/worksheet/addRow-array-100",
+      "covers": [
+        "Worksheet.addRow"
+      ],
+      "operations": 100,
+      "samplesMs": [
+        0.01679099999998357,
+        0.016207999999977574,
+        0.019499999999993634,
+        0.016958000000016682,
+        0.01887499999997999,
+        2.220209000000011,
+        0.016291999999992868
+      ],
+      "medianMs": 0.016958000000016682,
+      "nsPerOperation": 169.58000000016685
+    },
+    {
+      "id": "model/worksheet/addRow-keyed-100",
+      "covers": [
+        "Worksheet.addRow"
+      ],
+      "operations": 100,
+      "samplesMs": [
+        0.10499999999998977,
+        0.1053749999999809,
+        0.09629199999997695,
+        0.06637500000002206,
+        0.05262500000000614,
+        0.06962500000000205,
+        0.05904100000000767
+      ],
+      "medianMs": 0.06962500000000205,
+      "nsPerOperation": 696.2500000000205
+    },
+    {
+      "id": "model/worksheet/addRows-100",
+      "covers": [
+        "Worksheet.addRows"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.014250000000004093,
+        0.013249999999999318,
+        0.01320799999999167,
+        0.013332999999988715,
+        0.013790999999997666,
+        0.01620899999997505,
+        0.01362499999999045
+      ],
+      "medianMs": 0.01362499999999045,
+      "nsPerOperation": 13624.99999999045
+    },
+    {
+      "id": "model/worksheet/getCell-address-and-position",
+      "covers": [
+        "Worksheet.getCell"
+      ],
+      "operations": 200,
+      "samplesMs": [
+        0.032707999999985304,
+        0.033582999999993035,
+        0.03141700000000469,
+        0.026750000000021146,
+        0.027084000000002106,
+        0.023625000000009777,
+        0.02245800000000031
+      ],
+      "medianMs": 0.027084000000002106,
+      "nsPerOperation": 135.42000000001053
+    },
+    {
+      "id": "model/worksheet/columns",
+      "covers": [
+        "Worksheet.columns",
+        "Worksheet.columnDefinitions",
+        "Worksheet.getColumn"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.011749999999977945,
+        0.004291999999992413,
+        0.004499999999978854,
+        0.0027089999999816428,
+        0.002458000000018501,
+        0.0019169999999917309,
+        0.0020000000000095497
+      ],
+      "medianMs": 0.0027089999999816428,
+      "nsPerOperation": 2708.9999999816428
+    },
+    {
+      "id": "model/worksheet/dimensions-100-rows",
+      "covers": [
+        "Worksheet.rowCount",
+        "Worksheet.actualRowCount",
+        "Worksheet.columnCount",
+        "Worksheet.actualColumnCount"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.05924999999999159,
+        0.04654199999998809,
+        0.058667000000014013,
+        0.04824999999999591,
+        0.042124999999998636,
+        0.039749999999997954,
+        0.039083000000005086
+      ],
+      "medianMs": 0.04654199999998809,
+      "nsPerOperation": 46541.9999999881
+    },
+    {
+      "id": "model/worksheet/eachRow-populated",
+      "covers": [
+        "Worksheet.eachRow"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.002125000000006594,
+        0.0009999999999763531,
+        0.0007920000000183336,
+        0.0013749999999959073,
+        0.005624999999980673,
+        0.003957999999983031,
+        0.001040999999986525
+      ],
+      "medianMs": 0.0013749999999959073,
+      "nsPerOperation": 1374.9999999959073
+    },
+    {
+      "id": "model/worksheet/eachRow-includeEmpty",
+      "covers": [
+        "Worksheet.eachRow"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.00995800000001168,
+        0.008791999999999689,
+        0.00791700000002038,
+        0.007834000000002561,
+        0.012917000000015832,
+        0.0081249999999784,
+        0.009249999999980218
+      ],
+      "medianMs": 0.008791999999999689,
+      "nsPerOperation": 8791.999999999689
+    },
+    {
+      "id": "model/worksheet/insertRow-100-rows",
+      "covers": [
+        "Worksheet.insertRow"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.0402909999999963,
+        0.03408400000000711,
+        0.030333000000013044,
+        0.03466699999998468,
+        0.02987499999997567,
+        0.041333000000008724,
+        0.036167000000006055
+      ],
+      "medianMs": 0.03466699999998468,
+      "nsPerOperation": 34666.999999984684
+    },
+    {
+      "id": "model/worksheet/insertRows-100-rows",
+      "covers": [
+        "Worksheet.insertRows"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.03550000000001319,
+        0.03166699999999878,
+        0.0373339999999871,
+        0.022625000000005002,
+        0.02174999999999727,
+        0.021457999999995536,
+        0.022916000000009262
+      ],
+      "medianMs": 0.022916000000009262,
+      "nsPerOperation": 22916.000000009262
+    },
+    {
+      "id": "model/worksheet/spliceRows-100-rows",
+      "covers": [
+        "Worksheet.spliceRows"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.022665999999986752,
+        0.022374999999982492,
+        0.022541999999987183,
+        0.030624999999986358,
+        0.017583000000001903,
+        0.01754199999999173,
+        0.013916999999992186
+      ],
+      "medianMs": 0.022374999999982492,
+      "nsPerOperation": 22374.999999982494
+    },
+    {
+      "id": "model/worksheet/spliceColumns-100-rows",
+      "covers": [
+        "Worksheet.spliceColumns"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.08225000000001614,
+        0.07304199999998673,
+        0.07033300000000509,
+        0.07229199999997604,
+        0.07562500000000227,
+        0.07275000000001342,
+        0.059208999999981415
+      ],
+      "medianMs": 0.07275000000001342,
+      "nsPerOperation": 72750.00000001342
+    },
+    {
+      "id": "model/worksheet/duplicateRow-100-rows",
+      "covers": [
+        "Worksheet.duplicateRow"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.06162499999999227,
+        0.04383300000000645,
+        0.04287500000000932,
+        0.04279099999999403,
+        0.053415999999998576,
+        0.032166999999986956,
+        0.029208000000011225
+      ],
+      "medianMs": 0.04287500000000932,
+      "nsPerOperation": 42875.00000000932
+    },
+    {
+      "id": "model/worksheet/merge-range",
+      "covers": [
+        "Worksheet.mergeCells",
+        "Worksheet.merges",
+        "Cell.master"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.010708000000022366,
+        0.012708000000003494,
+        0.005875000000003183,
+        0.004499999999978854,
+        0.00462500000000432,
+        0.004333000000002585,
+        0.004417000000017879
+      ],
+      "medianMs": 0.00462500000000432,
+      "nsPerOperation": 4625.00000000432
+    },
+    {
+      "id": "model/worksheet/merge-positions",
+      "covers": [
+        "Worksheet.mergeCells",
+        "Worksheet.merges",
+        "Cell.master"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.007875000000012733,
+        0.004458999999997104,
+        0.0038749999999936335,
+        0.0036659999999812953,
+        0.0035829999999918982,
+        0.003584000000017795,
+        0.003540999999984251
+      ],
+      "medianMs": 0.0036659999999812953,
+      "nsPerOperation": 3665.9999999812953
+    },
+    {
+      "id": "model/worksheet/unMergeCells",
+      "covers": [
+        "Worksheet.unMergeCells"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.0050420000000030996,
+        0.003333999999995285,
+        0.0034589999999923293,
+        0.005625000000009095,
+        0.008624999999994998,
+        0.004375000000010232,
+        0.0034169999999846823
+      ],
+      "medianMs": 0.004375000000010232,
+      "nsPerOperation": 4375.000000010232
+    },
+    {
+      "id": "model/worksheet/conditionalFormatting-add-remove",
+      "covers": [
+        "Worksheet.addConditionalFormatting",
+        "Worksheet.removeConditionalFormatting",
+        "Worksheet.conditionalFormattings"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.0020000000000095497,
+        0.0012920000000065102,
+        0.0014999999999929514,
+        0.0026249999999947704,
+        0.0013749999999959073,
+        0.0008339999999975589,
+        0.001125000000001819
+      ],
+      "medianMs": 0.0013749999999959073,
+      "nsPerOperation": 1374.9999999959073
+    },
+    {
+      "id": "model/worksheet/fillFormula-flat-100",
+      "covers": [
+        "Worksheet.fillFormula"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.10966700000000174,
+        0.10666700000001583,
+        0.09079199999999332,
+        0.08095900000000711,
+        0.08558299999998553,
+        0.06866600000000744,
+        0.05691600000000108
+      ],
+      "medianMs": 0.08558299999998553,
+      "nsPerOperation": 85582.99999998554
+    },
+    {
+      "id": "model/worksheet/fillFormula-matrix-100",
+      "covers": [
+        "Worksheet.fillFormula"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.06662499999998772,
+        0.05649999999999977,
+        0.055292000000008557,
+        0.05516699999998309,
+        0.06374999999999886,
+        0.06141700000000583,
+        0.05370800000000031
+      ],
+      "medianMs": 0.05649999999999977,
+      "nsPerOperation": 56499.999999999774
+    },
+    {
+      "id": "model/worksheet/fillFormula-callback-100",
+      "covers": [
+        "Worksheet.fillFormula"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.05012500000000841,
+        0.056250000000005684,
+        0.05145799999999667,
+        0.0640420000000006,
+        0.05858299999999872,
+        0.04854199999999764,
+        0.04837500000002137
+      ],
+      "medianMs": 0.05145799999999667,
+      "nsPerOperation": 51457.999999996675
+    },
+    {
+      "id": "model/worksheet/fillFormula-array-100",
+      "covers": [
+        "Worksheet.fillFormula"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.05441600000000335,
+        0.05254199999998832,
+        0.05316700000000196,
+        0.05304200000000492,
+        0.05858299999999872,
+        0.05637500000000273,
+        0.05016699999998764
+      ],
+      "medianMs": 0.05316700000000196,
+      "nsPerOperation": 53167.000000001965
+    },
+    {
+      "id": "model/row/values-array-100",
+      "covers": [
+        "Row.values",
+        "Row.cells",
+        "Row.getCell",
+        "Row.cellCount",
+        "Row.actualCellCount"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.021625000000000227,
+        0.019332999999988942,
+        0.018250000000023192,
+        0.034041000000001986,
+        0.01720800000001077,
+        0.017249999999989996,
+        0.0206670000000031
+      ],
+      "medianMs": 0.019332999999988942,
+      "nsPerOperation": 19332.99999998894
+    },
+    {
+      "id": "model/row/values-keyed",
+      "covers": [
+        "Row.values",
+        "Row.getCell"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.002417000000008329,
+        0.0010420000000124219,
+        0.0008750000000077307,
+        0.0007920000000183336,
+        0.0008339999999975589,
+        0.0007499999999822649,
+        0.0007910000000208584
+      ],
+      "medianMs": 0.0008339999999975589,
+      "nsPerOperation": 833.9999999975589
+    },
+    {
+      "id": "model/row/layout-pageBreak",
+      "covers": [
+        "Row.height",
+        "Row.hidden",
+        "Row.outlineLevel",
+        "Row.collapsed",
+        "Row.addPageBreak"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.005750000000006139,
+        0.0015409999999747015,
+        0.0009579999999971278,
+        0.0007920000000183336,
+        0.0007919999999899119,
+        0.0007080000000030395,
+        0.0005840000000034706
+      ],
+      "medianMs": 0.0007920000000183336,
+      "nsPerOperation": 792.0000000183336
+    },
+    {
+      "id": "model/column/layout",
+      "covers": [
+        "Column.width",
+        "Column.key",
+        "Column.header",
+        "Column.hidden",
+        "Column.outlineLevel",
+        "Column.collapsed"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.0005419999999958236,
+        0.00045799999998052954,
+        0.0002910000000042601,
+        0.00025000000002251,
+        0.0007500000000106866,
+        0.0012080000000196378,
+        0.0003749999999911324
+      ],
+      "medianMs": 0.00045799999998052954,
+      "nsPerOperation": 457.99999998052954
+    },
+    {
+      "id": "model/row/eachCell-populated",
+      "covers": [
+        "Row.eachCell"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.0016249999999899956,
+        0.0007080000000030395,
+        0.0005000000000165983,
+        0.0004160000000013042,
+        0.0009999999999763531,
+        0.0028329999999812117,
+        0.0009170000000153777
+      ],
+      "medianMs": 0.0009170000000153777,
+      "nsPerOperation": 917.0000000153777
+    },
+    {
+      "id": "model/row/eachCell-includeEmpty",
+      "covers": [
+        "Row.eachCell"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.01099999999999568,
+        0.010624999999976126,
+        0.009624999999999773,
+        0.012750000000011141,
+        0.011541999999991504,
+        0.00858299999998735,
+        0.011209000000008018
+      ],
+      "medianMs": 0.01099999999999568,
+      "nsPerOperation": 10999.99999999568
+    },
+    {
+      "id": "model/column/eachCell-populated",
+      "covers": [
+        "Column.eachCell"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.0008330000000000837,
+        0.0004999999999881766,
+        0.0004999999999881766,
+        0.0004160000000013042,
+        0.0014589999999827796,
+        0.003333999999995285,
+        0.0007500000000106866
+      ],
+      "medianMs": 0.0007500000000106866,
+      "nsPerOperation": 750.0000000106866
+    },
+    {
+      "id": "model/column/eachCell-includeEmpty",
+      "covers": [
+        "Column.eachCell"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.023666999999989002,
+        0.01129099999999994,
+        0.010374999999982037,
+        0.010374999999982037,
+        0.01041599999999221,
+        0.010500000000007503,
+        0.010457999999999856
+      ],
+      "medianMs": 0.010457999999999856,
+      "nsPerOperation": 10457.999999999856
+    },
+    {
+      "id": "model/cell/style-accessors",
+      "covers": [
+        "Cell.style",
+        "Cell.font",
+        "Cell.fill",
+        "Cell.alignment",
+        "Cell.numFmt",
+        "Cell.border",
+        "Cell.protection"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.010000000000019327,
+        0.010666999999983773,
+        0.0031659999999931188,
+        0.002458000000018501,
+        0.0026249999999947704,
+        0.003333999999995285,
+        0.002207999999995991
+      ],
+      "medianMs": 0.0031659999999931188,
+      "nsPerOperation": 3165.9999999931188
+    },
+    {
+      "id": "model/row/style-accessors",
+      "covers": [
+        "Row.style",
+        "Row.font",
+        "Row.fill",
+        "Row.alignment",
+        "Row.numFmt",
+        "Row.border",
+        "Row.protection"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.0017500000000154614,
+        0.001291000000009035,
+        0.001082999999994172,
+        0.0010420000000124219,
+        0.0012499999999988631,
+        0.0016249999999899956,
+        0.0010410000000149466
+      ],
+      "medianMs": 0.0012499999999988631,
+      "nsPerOperation": 1249.9999999988631
+    },
+    {
+      "id": "model/column/style-accessors",
+      "covers": [
+        "Column.style",
+        "Column.font",
+        "Column.fill",
+        "Column.alignment",
+        "Column.numFmt",
+        "Column.border",
+        "Column.protection"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.0035829999999918982,
+        0.0021660000000167656,
+        0.0014999999999929514,
+        0.0014590000000112013,
+        0.0014999999999929514,
+        0.001416000000006079,
+        0.001416000000006079
+      ],
+      "medianMs": 0.0014999999999929514,
+      "nsPerOperation": 1499.9999999929514
+    },
+    {
+      "id": "model/cell/inherited-style",
+      "covers": [
+        "Cell.resolvedStyle"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.00041699999999877946,
+        0.00020800000001486296,
+        0.00016600000000721593,
+        0.00016700000000469117,
+        0.00012499999999704414,
+        0.00012499999999704414,
+        0.00016699999997626946
+      ],
+      "medianMs": 0.00016699999997626946,
+      "nsPerOperation": 166.99999997626946
+    },
+    {
+      "id": "model/cell/value-text-variants",
+      "covers": [
+        "Cell.value",
+        "Cell.text",
+        "Cell.hyperlink"
+      ],
+      "operations": 10,
+      "samplesMs": [
+        0.010584000000022797,
+        0.007125000000002046,
+        0.0031250000000113687,
+        0.0026249999999947704,
+        0.002041999999988775,
+        0.0019159999999942556,
+        0.002082999999998947
+      ],
+      "medianMs": 0.0026249999999947704,
+      "nsPerOperation": 262.49999999947704
+    },
+    {
+      "id": "model/cell/validation-note",
+      "covers": [
+        "Cell.dataValidation",
+        "Cell.note"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.001125000000001819,
+        0.0005409999999983484,
+        0.0005000000000165983,
+        0.00045800000000895125,
+        0.0004999999999881766,
+        0.00045799999998052954,
+        0.00045800000000895125
+      ],
+      "medianMs": 0.0004999999999881766,
+      "nsPerOperation": 499.99999998817657
+    },
+    {
+      "id": "model/cell/names",
+      "covers": [
+        "Cell.names",
+        "Cell.name",
+        "Cell.addName",
+        "Cell.removeName",
+        "Cell.removeAllNames",
+        "Workbook.definedNames"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.021500000000003183,
+        0.04333400000001575,
+        0.01712499999999295,
+        0.017333000000007814,
+        0.01258300000000645,
+        0.024124999999997954,
+        0.011000000000024102
+      ],
+      "medianMs": 0.017333000000007814,
+      "nsPerOperation": 17333.000000007814
+    },
+    {
+      "id": "model/definedNames/construct-1000",
+      "covers": [
+        "DefinedNames.constructor"
+      ],
+      "operations": 1000,
+      "samplesMs": [
+        0.04550000000000409,
+        0.026082999999999856,
+        0.0227079999999944,
+        0.02266700000001265,
+        0.03062500000001478,
+        0.023041000000006306,
+        0.02358300000000213
+      ],
+      "medianMs": 0.02358300000000213,
+      "nsPerOperation": 23.583000000002134
+    },
+    {
+      "id": "model/definedNames/add-lookup-remove",
+      "covers": [
+        "DefinedNames.model",
+        "DefinedNames.add",
+        "DefinedNames.remove",
+        "DefinedNames.getRanges",
+        "DefinedNames.getNames",
+        "DefinedNames.addEx",
+        "DefinedNames.getNamesEx",
+        "DefinedNames.removeEx",
+        "DefinedNames.removeAllNames"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.008791999999999689,
+        0.010457999999999856,
+        0.006583000000006223,
+        0.0062910000000044874,
+        0.0060829999999896245,
+        0.006041000000010399,
+        0.006042000000007874
+      ],
+      "medianMs": 0.0062910000000044874,
+      "nsPerOperation": 6291.000000004487
+    },
+    {
+      "id": "model/worksheet/table-lifecycle",
+      "covers": [
+        "Worksheet.addTable",
+        "Worksheet.getTable",
+        "Worksheet.getTables",
+        "Worksheet.removeTable",
+        "Worksheet.tables"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.03499999999999659,
+        0.00666599999999562,
+        0.005083000000013271,
+        0.007124999999973625,
+        0.004250000000013188,
+        0.004582999999996673,
+        0.0049999999999954525
+      ],
+      "medianMs": 0.005083000000013271,
+      "nsPerOperation": 5083.000000013271
+    },
+    {
+      "id": "model/table/construct",
+      "covers": [
+        "Table.constructor",
+        "Table.sheet",
+        "Table.model",
+        "Table.name"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.016707999999994172,
+        0.0052080000000103155,
+        0.0029580000000066775,
+        0.0024579999999900792,
+        0.002334000000018932,
+        0.002208999999993466,
+        0.002207999999995991
+      ],
+      "medianMs": 0.0024579999999900792,
+      "nsPerOperation": 2457.9999999900792
+    },
+    {
+      "id": "model/table/configure-commit",
+      "covers": [
+        "Table.ref",
+        "Table.headerRow",
+        "Table.totalsRow",
+        "Table.style",
+        "Table.commit",
+        "Table.getColumn"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.007833000000005086,
+        0.003958000000011452,
+        0.0030000000000143245,
+        0.0047919999999805896,
+        0.004457999999999629,
+        0.003084000000001197,
+        0.002541000000007898
+      ],
+      "medianMs": 0.003958000000011452,
+      "nsPerOperation": 3958.0000000114524
+    },
+    {
+      "id": "model/table/addRow",
+      "covers": [
+        "Table.addRow"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.0008330000000000837,
+        0.0003749999999911324,
+        0.0003749999999911324,
+        0.00033400000000938235,
+        0.00033400000000938235,
+        0.0006669999999928677,
+        0.0003330000000119071
+      ],
+      "medianMs": 0.0003749999999911324,
+      "nsPerOperation": 374.9999999911324
+    },
+    {
+      "id": "model/table/removeRows",
+      "covers": [
+        "Table.removeRows"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.002083999999996422,
+        0.0007080000000030395,
+        0.00033400000000938235,
+        0.0002499999999940883,
+        0.0002499999999940883,
+        0.00020800000001486296,
+        0.00020800000001486296
+      ],
+      "medianMs": 0.0002499999999940883,
+      "nsPerOperation": 249.99999999408828
+    },
+    {
+      "id": "model/table/addColumn",
+      "covers": [
+        "Table.addColumn"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.001416000000006079,
+        0.0007090000000005148,
+        0.0005000000000165983,
+        0.001416000000006079,
+        0.0006660000000238142,
+        0.0004999999999881766,
+        0.00045800000000895125
+      ],
+      "medianMs": 0.0006660000000238142,
+      "nsPerOperation": 666.0000000238142
+    },
+    {
+      "id": "model/table/removeColumns",
+      "covers": [
+        "Table.removeColumns"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.0010420000000124219,
+        0.0005419999999958236,
+        0.0005000000000165983,
+        0.0012080000000196378,
+        0.0005419999999958236,
+        0.00045800000000895125,
+        0.00037500000001955414
+      ],
+      "medianMs": 0.0005419999999958236,
+      "nsPerOperation": 541.9999999958236
+    },
+    {
+      "id": "model/images/registration-and-placement",
+      "covers": [
+        "Workbook.addImage",
+        "Workbook.getImage",
+        "Workbook.media",
+        "Worksheet.addImage",
+        "Worksheet.getImages",
+        "Worksheet.images",
+        "Worksheet.addBackgroundImage",
+        "Worksheet.getBackgroundImageId",
+        "Worksheet.backgroundImageId"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.007041000000015174,
+        0.009040999999996302,
+        0.0061249999999972715,
+        0.013125000000002274,
+        0.005374999999986585,
+        0.003417000000013104,
+        0.0029590000000041528
+      ],
+      "medianMs": 0.0061249999999972715,
+      "nsPerOperation": 6124.9999999972715
+    },
+    {
+      "id": "model/worksheet/protect-sha512-spin100",
+      "covers": [
+        "Worksheet.protect",
+        "Worksheet.sheetProtection"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        1.155916999999988,
+        1.2533339999999953,
+        1.1357919999999808,
+        1.1241250000000207,
+        1.166499999999985,
+        1.108666999999997,
+        1.1393750000000011
+      ],
+      "medianMs": 1.1393750000000011,
+      "nsPerOperation": 1139375.0000000012
+    },
+    {
+      "id": "model/worksheet/unprotect",
+      "covers": [
+        "Worksheet.unprotect"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.0002499999999940883,
+        0.00008300000001781882,
+        0.00008400000001529406,
+        0.00008399999998687235,
+        0.00008300000001781882,
+        0.00008299999998939711,
+        0.00008299999998939711
+      ],
+      "medianMs": 0.00008300000001781882,
+      "nsPerOperation": 83.00000001781882
+    },
+    {
+      "id": "xlsx/write/100",
+      "covers": [
+        "writeWorkbook"
+      ],
+      "operations": 100,
+      "samplesMs": [
+        1.8162080000000174,
+        2.060333000000014,
+        1.8942499999999995,
+        1.48924999999997,
+        1.4860420000000545,
+        1.566250000000025,
+        1.52554200000003
+      ],
+      "medianMs": 1.566250000000025,
+      "nsPerOperation": 15662.50000000025
+    },
+    {
+      "id": "xlsx/read-values/100",
+      "covers": [
+        "readWorkbook"
+      ],
+      "operations": 100,
+      "samplesMs": [
+        1.489541000000031,
+        1.243583000000001,
+        1.171666000000016,
+        1.0435830000000124,
+        0.9359159999999633,
+        0.8513329999999542,
+        1.0390829999999482
+      ],
+      "medianMs": 1.0435830000000124,
+      "nsPerOperation": 10435.830000000124
+    },
+    {
+      "id": "xlsx/read-template/100",
+      "covers": [
+        "readWorkbook"
+      ],
+      "operations": 100,
+      "samplesMs": [
+        1.6875420000000076,
+        1.459875000000011,
+        1.435625000000016,
+        1.520750000000021,
+        1.5335420000000113,
+        1.4079580000000078,
+        3.385333000000003
+      ],
+      "medianMs": 1.520750000000021,
+      "nsPerOperation": 15207.50000000021
+    },
+    {
+      "id": "xlsx/read-presentation/100",
+      "covers": [
+        "readWorkbook"
+      ],
+      "operations": 100,
+      "samplesMs": [
+        1.3888749999999845,
+        1.263749999999959,
+        1.1237919999999804,
+        1.0908749999999827,
+        1.0470830000000433,
+        1.3212500000000205,
+        1.3869579999999928
+      ],
+      "medianMs": 1.263749999999959,
+      "nsPerOperation": 12637.49999999959
+    },
+    {
+      "id": "xlsx/template-edit-write/100",
+      "covers": [
+        "readWorkbook",
+        "writeWorkbook"
+      ],
+      "operations": 100,
+      "samplesMs": [
+        4.5422080000000165,
+        1.6029589999999985,
+        2.256584000000032,
+        1.590582999999981,
+        1.6453339999999912,
+        1.5186669999999935,
+        1.7060000000000173
+      ],
+      "medianMs": 1.6453339999999912,
+      "nsPerOperation": 16453.339999999913
+    },
+    {
+      "id": "csv/read-string/100",
+      "covers": [
+        "readCsv"
+      ],
+      "operations": 100,
+      "samplesMs": [
+        0.20995800000002873,
+        0.22191699999996217,
+        0.180499999999995,
+        0.19479200000000674,
+        0.13516600000002654,
+        0.11545900000004394,
+        0.12245799999999463
+      ],
+      "medianMs": 0.180499999999995,
+      "nsPerOperation": 1804.99999999995
+    },
+    {
+      "id": "csv/read-bytes/100",
+      "covers": [
+        "readCsv"
+      ],
+      "operations": 100,
+      "samplesMs": [
+        0.11145800000002737,
+        0.10670799999996916,
+        0.12145800000001827,
+        0.10666700000001583,
+        0.11620799999997189,
+        0.10320799999999508,
+        0.11099999999999
+      ],
+      "medianMs": 0.11099999999999,
+      "nsPerOperation": 1109.9999999999
+    },
+    {
+      "id": "csv/write/100",
+      "covers": [
+        "writeCsv"
+      ],
+      "operations": 100,
+      "samplesMs": [
+        0.10729199999997263,
+        0.10808300000002191,
+        0.11633299999999736,
+        0.12745799999999008,
+        0.13991699999996854,
+        0.11170800000002146,
+        0.11741700000004585
+      ],
+      "medianMs": 0.11633299999999736,
+      "nsPerOperation": 1163.3299999999736
+    },
+    {
+      "id": "csv/read-options-map/100",
+      "covers": [
+        "readCsv"
+      ],
+      "operations": 100,
+      "samplesMs": [
+        0.05124999999998181,
+        0.0639590000000112,
+        0.0494579999999587,
+        0.05354099999999562,
+        0.052042000000028565,
+        0.05320799999998371,
+        0.05070800000004283
+      ],
+      "medianMs": 0.052042000000028565,
+      "nsPerOperation": 520.4200000002857
+    },
+    {
+      "id": "csv/write-options-map/100",
+      "covers": [
+        "writeCsv"
+      ],
+      "operations": 100,
+      "samplesMs": [
+        0.09054199999997081,
+        0.07300000000003593,
+        0.06095800000002782,
+        0.06600000000003092,
+        0.06845900000001848,
+        0.05412499999999909,
+        0.05004100000002154
+      ],
+      "medianMs": 0.06600000000003092,
+      "nsPerOperation": 660.0000000003092
+    },
+    {
+      "id": "stream/write-sync-producer/100",
+      "covers": [
+        "writeWorkbookStream"
+      ],
+      "operations": 100,
+      "samplesMs": [
+        0.42991700000004585,
+        0.49433299999998326,
+        0.43308300000001054,
+        0.4033749999999827,
+        0.36241699999999355,
+        0.3764160000000061,
+        0.35404099999999517
+      ],
+      "medianMs": 0.4033749999999827,
+      "nsPerOperation": 4033.749999999827
+    },
+    {
+      "id": "stream/write-async-producer/100",
+      "covers": [
+        "writeWorkbookStream"
+      ],
+      "operations": 100,
+      "samplesMs": [
+        0.3985839999999712,
+        0.4009170000000495,
+        0.5044169999999895,
+        0.44925000000000637,
+        0.5359579999999937,
+        0.39545900000001666,
+        0.4377499999999941
+      ],
+      "medianMs": 0.4377499999999941,
+      "nsPerOperation": 4377.499999999941
+    },
+    {
+      "id": "stream/read-stored-bytes/100",
+      "covers": [
+        "readWorkbookRows"
+      ],
+      "operations": 100,
+      "samplesMs": [
+        6.948416999999949,
+        5.840792000000022,
+        5.579625000000021,
+        5.857291999999973,
+        6.253874999999994,
+        3.872292000000016,
+        3.7546670000000404
+      ],
+      "medianMs": 5.840792000000022,
+      "nsPerOperation": 58407.92000000022
+    },
+    {
+      "id": "stream/read-stored-blob/100",
+      "covers": [
+        "readWorkbookRows"
+      ],
+      "operations": 100,
+      "samplesMs": [
+        4.632957999999974,
+        4.120749999999987,
+        5.045542000000012,
+        4.687000000000012,
+        5.642207999999982,
+        3.983791999999994,
+        3.7324590000000057
+      ],
+      "medianMs": 4.632957999999974,
+      "nsPerOperation": 46329.57999999974
+    },
+    {
+      "id": "stream/read-stored-random-access/100",
+      "covers": [
+        "readWorkbookRows"
+      ],
+      "operations": 100,
+      "samplesMs": [
+        3.5567499999999654,
+        3.789958000000013,
+        3.738625000000013,
+        3.6876669999999763,
+        4.085749999999962,
+        3.472750000000019,
+        3.444250000000011
+      ],
+      "medianMs": 3.6876669999999763,
+      "nsPerOperation": 36876.669999999765
+    },
+    {
+      "id": "stream/read-deflated-bytes/100",
+      "covers": [
+        "readWorkbookRows"
+      ],
+      "operations": 100,
+      "samplesMs": [
+        4.283040999999969,
+        4.093834000000015,
+        4.440167000000088,
+        4.4526670000000195,
+        4.296500000000037,
+        4.155750000000012,
+        4.290875000000028
+      ],
+      "medianMs": 4.290875000000028,
+      "nsPerOperation": 42908.75000000028
+    },
+    {
+      "id": "stream/read-deflated-blob/100",
+      "covers": [
+        "readWorkbookRows"
+      ],
+      "operations": 100,
+      "samplesMs": [
+        4.52170799999999,
+        4.608208999999988,
+        4.189959000000044,
+        4.038415999999984,
+        4.0149169999999685,
+        3.91604099999995,
+        4.3170410000000174
+      ],
+      "medianMs": 4.189959000000044,
+      "nsPerOperation": 41899.59000000044
+    },
+    {
+      "id": "stream/read-deflated-random-access/100",
+      "covers": [
+        "readWorkbookRows"
+      ],
+      "operations": 100,
+      "samplesMs": [
+        3.9635419999999613,
+        3.9183750000000828,
+        3.804832999999917,
+        3.9287910000000466,
+        4.27191700000003,
+        3.9297090000000026,
+        4.050624999999968
+      ],
+      "medianMs": 3.9297090000000026,
+      "nsPerOperation": 39297.090000000026
+    },
+    {
+      "id": "xlsx/read-aborted/100",
+      "covers": [
+        "readWorkbook"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.003375000000005457,
+        0.0014169999999467109,
+        0.0012080000000196378,
+        0.002417000000036751,
+        0.0014160000000629225,
+        0.001167000000009466,
+        0.004708000000050561
+      ],
+      "medianMs": 0.0014169999999467109,
+      "nsPerOperation": 1416.999999946711
+    },
+    {
+      "id": "xlsx/write-aborted/100",
+      "covers": [
+        "writeWorkbook"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.0027499999999918145,
+        0.0014169999999467109,
+        0.0012500000000272848,
+        0.001209000000017113,
+        0.001167000000009466,
+        0.0011660000000119908,
+        0.0012080000000196378
+      ],
+      "medianMs": 0.001209000000017113,
+      "nsPerOperation": 1209.000000017113
+    },
+    {
+      "id": "csv/read-aborted/100",
+      "covers": [
+        "readCsv"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.0014170000000603977,
+        0.0013750000000527507,
+        0.0013330000000451037,
+        0.001291999999921245,
+        0.0012500000000272848,
+        0.0012500000000272848,
+        0.0012500000000272848
+      ],
+      "medianMs": 0.001291999999921245,
+      "nsPerOperation": 1291.999999921245
+    },
+    {
+      "id": "csv/write-aborted/100",
+      "covers": [
+        "writeCsv"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.001333999999928892,
+        0.0012500000000272848,
+        0.0011660000000119908,
+        0.0011660000000119908,
+        0.0011660000000119908,
+        0.001167000000009466,
+        0.001167000000009466
+      ],
+      "medianMs": 0.001167000000009466,
+      "nsPerOperation": 1167.000000009466
+    },
+    {
+      "id": "stream/read-aborted/100",
+      "covers": [
+        "readWorkbookRows"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.00770799999997962,
+        0.012916000000018357,
+        0.005916999999953987,
+        0.004625000000032742,
+        0.004500000000007276,
+        0.004457999999999629,
+        0.004458999999997104
+      ],
+      "medianMs": 0.004625000000032742,
+      "nsPerOperation": 4625.000000032742
+    },
+    {
+      "id": "stream/write-aborted/100",
+      "covers": [
+        "writeWorkbookStream"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.0060409999999819775,
+        0.008874999999989086,
+        0.004124999999930878,
+        0.004167000000052212,
+        0.004042000000026746,
+        0.004083999999920707,
+        0.004000000000019099
+      ],
+      "medianMs": 0.004124999999930878,
+      "nsPerOperation": 4124.999999930878
+    },
+    {
+      "id": "xlsx/read-limit/100",
+      "covers": [
+        "readWorkbook"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.009500000000002728,
+        0.006334000000038031,
+        0.005709000000024389,
+        0.005249999999932697,
+        0.005249999999932697,
+        0.005208000000038737,
+        0.005250000000046384
+      ],
+      "medianMs": 0.005250000000046384,
+      "nsPerOperation": 5250.000000046384
+    },
+    {
+      "id": "csv/read-limit/100",
+      "covers": [
+        "readCsv"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.023500000000012733,
+        0.015125000000011823,
+        0.01395799999988867,
+        0.01379199999996672,
+        0.013833999999974367,
+        0.013792000000080407,
+        0.02041600000006838
+      ],
+      "medianMs": 0.01395799999988867,
+      "nsPerOperation": 13957.99999988867
+    },
+    {
+      "id": "stream/read-limit/100",
+      "covers": [
+        "readWorkbookRows"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.011292000000025837,
+        0.009374999999977263,
+        0.008958000000006905,
+        0.009082999999918684,
+        0.008958000000006905,
+        0.009000000000014552,
+        0.008958000000006905
+      ],
+      "medianMs": 0.009000000000014552,
+      "nsPerOperation": 9000.000000014552
+    },
+    {
+      "id": "xlsx/write/1000",
+      "covers": [
+        "writeWorkbook"
+      ],
+      "operations": 1000,
+      "samplesMs": [
+        5.387417000000028,
+        5.3773330000000215,
+        4.797124999999937,
+        5.097792000000027,
+        5.279415999999969,
+        4.9487080000000105,
+        5.066250000000082
+      ],
+      "medianMs": 5.097792000000027,
+      "nsPerOperation": 5097.792000000027
+    },
+    {
+      "id": "xlsx/read-values/1000",
+      "covers": [
+        "readWorkbook"
+      ],
+      "operations": 1000,
+      "samplesMs": [
+        6.4798339999999826,
+        6.128957999999898,
+        6.0625,
+        6.156957999999918,
+        6.037249999999972,
+        6.490332999999964,
+        6.195333000000005
+      ],
+      "medianMs": 6.156957999999918,
+      "nsPerOperation": 6156.957999999918
+    },
+    {
+      "id": "xlsx/read-template/1000",
+      "covers": [
+        "readWorkbook"
+      ],
+      "operations": 1000,
+      "samplesMs": [
+        7.931458999999904,
+        8.03374999999994,
+        11.227457999999956,
+        8.011499999999955,
+        7.897624999999948,
+        12.752041000000077,
+        7.93587500000001
+      ],
+      "medianMs": 8.011499999999955,
+      "nsPerOperation": 8011.499999999955
+    },
+    {
+      "id": "xlsx/read-presentation/1000",
+      "covers": [
+        "readWorkbook"
+      ],
+      "operations": 1000,
+      "samplesMs": [
+        11.059833000000026,
+        7.4664169999999785,
+        7.546333000000004,
+        9.742833000000019,
+        7.167709000000059,
+        7.568000000000097,
+        7.687000000000012
+      ],
+      "medianMs": 7.568000000000097,
+      "nsPerOperation": 7568.000000000096
+    },
+    {
+      "id": "xlsx/template-edit-write/1000",
+      "covers": [
+        "readWorkbook",
+        "writeWorkbook"
+      ],
+      "operations": 1000,
+      "samplesMs": [
+        6.917250000000081,
+        9.454375000000027,
+        10.323166000000015,
+        6.246457999999961,
+        8.797624999999925,
+        6.6384160000000065,
+        5.457374999999956
+      ],
+      "medianMs": 6.917250000000081,
+      "nsPerOperation": 6917.250000000081
+    },
+    {
+      "id": "csv/read-string/1000",
+      "covers": [
+        "readCsv"
+      ],
+      "operations": 1000,
+      "samplesMs": [
+        0.9090840000001208,
+        0.8825839999999516,
+        0.8969580000000406,
+        0.9167909999998756,
+        0.9012499999998909,
+        0.9021669999999631,
+        3.1345840000001317
+      ],
+      "medianMs": 0.9021669999999631,
+      "nsPerOperation": 902.1669999999631
+    },
+    {
+      "id": "csv/read-bytes/1000",
+      "covers": [
+        "readCsv"
+      ],
+      "operations": 1000,
+      "samplesMs": [
+        0.6522500000000946,
+        0.6937920000000304,
+        0.6494589999999789,
+        0.6371249999999691,
+        0.6337080000000697,
+        0.6321250000000873,
+        0.6393339999999625
+      ],
+      "medianMs": 0.6393339999999625,
+      "nsPerOperation": 639.3339999999625
+    },
+    {
+      "id": "csv/write/1000",
+      "covers": [
+        "writeCsv"
+      ],
+      "operations": 1000,
+      "samplesMs": [
+        0.8816249999999854,
+        0.8467499999999291,
+        0.7965420000000449,
+        0.8257499999999709,
+        0.7719580000000406,
+        0.70900000000006,
+        0.7106249999999363
+      ],
+      "medianMs": 0.7965420000000449,
+      "nsPerOperation": 796.5420000000449
+    },
+    {
+      "id": "csv/read-options-map/1000",
+      "covers": [
+        "readCsv"
+      ],
+      "operations": 1000,
+      "samplesMs": [
+        0.3050419999999576,
+        0.3732919999999922,
+        0.2723329999998896,
+        0.2699170000000777,
+        0.2741249999999127,
+        0.2689580000001115,
+        0.27175000000011096
+      ],
+      "medianMs": 0.2723329999998896,
+      "nsPerOperation": 272.3329999998896
+    },
+    {
+      "id": "csv/write-options-map/1000",
+      "covers": [
+        "writeCsv"
+      ],
+      "operations": 1000,
+      "samplesMs": [
+        0.31845799999996416,
+        0.3203329999998914,
+        0.31979200000000674,
+        0.34654199999999946,
+        0.3429580000001806,
+        0.32724999999982174,
+        0.33100000000013097
+      ],
+      "medianMs": 0.32724999999982174,
+      "nsPerOperation": 327.2499999998218
+    },
+    {
+      "id": "stream/write-sync-producer/1000",
+      "covers": [
+        "writeWorkbookStream"
+      ],
+      "operations": 1000,
+      "samplesMs": [
+        3.009499999999889,
+        2.9388329999999314,
+        3.076332999999977,
+        3.0107500000001437,
+        2.9459580000000187,
+        2.9287910000000466,
+        2.971958000000086
+      ],
+      "medianMs": 2.971958000000086,
+      "nsPerOperation": 2971.958000000086
+    },
+    {
+      "id": "stream/write-async-producer/1000",
+      "covers": [
+        "writeWorkbookStream"
+      ],
+      "operations": 1000,
+      "samplesMs": [
+        2.977707999999893,
+        2.911333999999897,
+        2.9945829999999205,
+        2.9232919999999467,
+        2.9945840000000317,
+        2.9240830000001097,
+        2.8961249999999836
+      ],
+      "medianMs": 2.9240830000001097,
+      "nsPerOperation": 2924.0830000001097
+    },
+    {
+      "id": "stream/read-stored-bytes/1000",
+      "covers": [
+        "readWorkbookRows"
+      ],
+      "operations": 1000,
+      "samplesMs": [
+        36.74633300000005,
+        35.29270799999995,
+        35.46404099999995,
+        35.34579099999996,
+        36.79062500000009,
+        36.04549999999995,
+        36.98750000000018
+      ],
+      "medianMs": 36.04549999999995,
+      "nsPerOperation": 36045.49999999995
+    },
+    {
+      "id": "stream/read-stored-blob/1000",
+      "covers": [
+        "readWorkbookRows"
+      ],
+      "operations": 1000,
+      "samplesMs": [
+        35.600832999999966,
+        35.53570800000011,
+        35.212084000000004,
+        36.51274999999987,
+        35.254833999999846,
+        35.878000000000156,
+        35.803333000000066
+      ],
+      "medianMs": 35.600832999999966,
+      "nsPerOperation": 35600.83299999996
+    },
+    {
+      "id": "stream/read-stored-random-access/1000",
+      "covers": [
+        "readWorkbookRows"
+      ],
+      "operations": 1000,
+      "samplesMs": [
+        35.86433399999987,
+        36.47325000000001,
+        34.67975000000001,
+        35.10487499999999,
+        35.2342500000002,
+        35.30195800000001,
+        36.57058300000017
+      ],
+      "medianMs": 35.30195800000001,
+      "nsPerOperation": 35301.95800000001
+    },
+    {
+      "id": "stream/read-deflated-bytes/1000",
+      "covers": [
+        "readWorkbookRows"
+      ],
+      "operations": 1000,
+      "samplesMs": [
+        35.08358300000009,
+        35.85583399999996,
+        34.684749999999894,
+        37.335875000000215,
+        35.103207999999995,
+        35.08374999999978,
+        34.774832999999944
+      ],
+      "medianMs": 35.08374999999978,
+      "nsPerOperation": 35083.74999999978
+    },
+    {
+      "id": "stream/read-deflated-blob/1000",
+      "covers": [
+        "readWorkbookRows"
+      ],
+      "operations": 1000,
+      "samplesMs": [
+        34.81770899999992,
+        35.146666000000096,
+        35.54104099999995,
+        34.99116700000013,
+        34.132874999999785,
+        34.79758400000037,
+        38.87383299999965
+      ],
+      "medianMs": 34.99116700000013,
+      "nsPerOperation": 34991.16700000013
+    },
+    {
+      "id": "stream/read-deflated-random-access/1000",
+      "covers": [
+        "readWorkbookRows"
+      ],
+      "operations": 1000,
+      "samplesMs": [
+        38.10741700000017,
+        37.0777079999998,
+        36.567375000000084,
+        36.445624999999836,
+        36.01741700000002,
+        35.80666599999995,
+        36.13474999999971
+      ],
+      "medianMs": 36.445624999999836,
+      "nsPerOperation": 36445.62499999983
+    },
+    {
+      "id": "xlsx/read-aborted/1000",
+      "covers": [
+        "readWorkbook"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.002167000000099506,
+        0.001457999999729509,
+        0.0014169999999467109,
+        0.001291999999921245,
+        0.001374999999825377,
+        0.0012500000002546585,
+        0.0012499999997999112
+      ],
+      "medianMs": 0.001374999999825377,
+      "nsPerOperation": 1374.999999825377
+    },
+    {
+      "id": "xlsx/write-aborted/1000",
+      "covers": [
+        "writeWorkbook"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.0015419999999721767,
+        0.0013330000001587905,
+        0.001334000000042579,
+        0.001291999999921245,
+        0.0012499999997999112,
+        0.0012500000002546585,
+        0.001291999999921245
+      ],
+      "medianMs": 0.001291999999921245,
+      "nsPerOperation": 1291.999999921245
+    },
+    {
+      "id": "csv/read-aborted/1000",
+      "covers": [
+        "readCsv"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.0011669999998957792,
+        0.0010420000003250607,
+        0.0009580000000823929,
+        0.000875000000178261,
+        0.0009160000004158064,
+        0.000875000000178261,
+        0.000875000000178261
+      ],
+      "medianMs": 0.0009160000004158064,
+      "nsPerOperation": 916.0000004158064
+    },
+    {
+      "id": "csv/write-aborted/1000",
+      "covers": [
+        "writeCsv"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.0010000000002037268,
+        0.0009579999996276456,
+        0.0009159999999610591,
+        0.0009159999999610591,
+        0.0009159999999610591,
+        0.0008749999997235136,
+        0.000875000000178261
+      ],
+      "medianMs": 0.0009159999999610591,
+      "nsPerOperation": 915.9999999610591
+    },
+    {
+      "id": "stream/read-aborted/1000",
+      "covers": [
+        "readWorkbookRows"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.0048750000000836735,
+        0.001959000000169908,
+        0.0016249999998763087,
+        0.0015840000000935106,
+        0.0015830000002097222,
+        0.001542000000426924,
+        0.0016249999998763087
+      ],
+      "medianMs": 0.0016249999998763087,
+      "nsPerOperation": 1624.9999998763087
+    },
+    {
+      "id": "stream/write-aborted/1000",
+      "covers": [
+        "writeWorkbookStream"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.0017920000000231084,
+        0.0014169999999467109,
+        0.001374999999825377,
+        0.0012080000001333246,
+        0.001291999999921245,
+        0.0012910000000374566,
+        0.0013330000001587905
+      ],
+      "medianMs": 0.0013330000001587905,
+      "nsPerOperation": 1333.0000001587905
+    },
+    {
+      "id": "xlsx/read-limit/1000",
+      "covers": [
+        "readWorkbook"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.008417000000008557,
+        0.006832999999915046,
+        0.005624999999781721,
+        0.005417000000306871,
+        0.005291999999826658,
+        0.005165999999917403,
+        0.005250000000160071
+      ],
+      "medianMs": 0.005417000000306871,
+      "nsPerOperation": 5417.000000306871
+    },
+    {
+      "id": "csv/read-limit/1000",
+      "covers": [
+        "readCsv"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.10062500000003638,
+        0.09858299999996234,
+        0.09787499999993088,
+        0.09758300000021336,
+        0.09745900000007168,
+        0.09729199999992488,
+        0.097208999999566
+      ],
+      "medianMs": 0.09758300000021336,
+      "nsPerOperation": 97583.00000021336
+    },
+    {
+      "id": "stream/read-limit/1000",
+      "covers": [
+        "readWorkbookRows"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.010166999999910331,
+        0.008166999999957625,
+        0.007041000000299391,
+        0.0067919999996775005,
+        0.006624999999985448,
+        0.00658400000020265,
+        0.00670799999988958
+      ],
+      "medianMs": 0.0067919999996775005,
+      "nsPerOperation": 6791.9999996775
+    },
+    {
+      "id": "xlsx/write/10000",
+      "covers": [
+        "writeWorkbook"
+      ],
+      "operations": 10000,
+      "samplesMs": [
+        44.29754099999991,
+        46.306916999999885,
+        48.410665999999765,
+        46.04366600000003,
+        47.157416999999896,
+        51.536833000000115,
+        50.10995899999989
+      ],
+      "medianMs": 47.157416999999896,
+      "nsPerOperation": 4715.74169999999
+    },
+    {
+      "id": "xlsx/read-values/10000",
+      "covers": [
+        "readWorkbook"
+      ],
+      "operations": 10000,
+      "samplesMs": [
+        75.49399999999969,
+        70.72987499999999,
+        62.38008300000001,
+        70.6742920000006,
+        74.50929200000064,
+        65.4002500000006,
+        64.60916700000053
+      ],
+      "medianMs": 70.6742920000006,
+      "nsPerOperation": 7067.429200000061
+    },
+    {
+      "id": "xlsx/read-template/10000",
+      "covers": [
+        "readWorkbook"
+      ],
+      "operations": 10000,
+      "samplesMs": [
+        99.72412499999973,
+        98.8750829999999,
+        105.08920800000033,
+        100.8910420000002,
+        115.3277909999997,
+        108.62216700000045,
+        102.62220799999977
+      ],
+      "medianMs": 102.62220799999977,
+      "nsPerOperation": 10262.220799999977
+    },
+    {
+      "id": "xlsx/read-presentation/10000",
+      "covers": [
+        "readWorkbook"
+      ],
+      "operations": 10000,
+      "samplesMs": [
+        118.3028749999994,
+        84.98937500000011,
+        86.57254199999988,
+        84.57849999999962,
+        82.7278750000005,
+        96.47362499999963,
+        84.0439580000002
+      ],
+      "medianMs": 84.98937500000011,
+      "nsPerOperation": 8498.937500000011
+    },
+    {
+      "id": "xlsx/template-edit-write/10000",
+      "covers": [
+        "readWorkbook",
+        "writeWorkbook"
+      ],
+      "operations": 10000,
+      "samplesMs": [
+        63.85883299999932,
+        58.869166999999834,
+        54.25075000000015,
+        55.40324999999939,
+        61.312583000000814,
+        58.065708000000086,
+        60.460957999999664
+      ],
+      "medianMs": 58.869166999999834,
+      "nsPerOperation": 5886.916699999983
+    },
+    {
+      "id": "csv/read-string/10000",
+      "covers": [
+        "readCsv"
+      ],
+      "operations": 10000,
+      "samplesMs": [
+        11.95429200000035,
+        7.95245900000009,
+        11.467249999999694,
+        11.634625000000597,
+        11.814957999999024,
+        12.20483299999978,
+        7.612750000000233
+      ],
+      "medianMs": 11.634625000000597,
+      "nsPerOperation": 1163.4625000000597
+    },
+    {
+      "id": "csv/read-bytes/10000",
+      "covers": [
+        "readCsv"
+      ],
+      "operations": 10000,
+      "samplesMs": [
+        10.556542000000263,
+        10.555125000000771,
+        6.907375000000684,
+        10.624750000000859,
+        10.735208000000057,
+        11.933042000000569,
+        11.371458999999959
+      ],
+      "medianMs": 10.624750000000859,
+      "nsPerOperation": 1062.4750000000859
+    },
+    {
+      "id": "csv/write/10000",
+      "covers": [
+        "writeCsv"
+      ],
+      "operations": 10000,
+      "samplesMs": [
+        8.067458999999872,
+        10.475875000000087,
+        8.25275000000147,
+        7.816417000000001,
+        7.853375000000597,
+        8.778916999999637,
+        7.868916999999783
+      ],
+      "medianMs": 8.067458999999872,
+      "nsPerOperation": 806.7458999999872
+    },
+    {
+      "id": "csv/read-options-map/10000",
+      "covers": [
+        "readCsv"
+      ],
+      "operations": 10000,
+      "samplesMs": [
+        2.557082999999693,
+        2.608125000000655,
+        3.6878339999984746,
+        2.5531670000000304,
+        2.521582999999737,
+        2.608750000001237,
+        4.227207999998427
+      ],
+      "medianMs": 2.608125000000655,
+      "nsPerOperation": 260.8125000000655
+    },
+    {
+      "id": "csv/write-options-map/10000",
+      "covers": [
+        "writeCsv"
+      ],
+      "operations": 10000,
+      "samplesMs": [
+        3.713207999999213,
+        4.440209000000323,
+        3.5926669999989826,
+        3.747165999999197,
+        3.5745000000006257,
+        4.079541999999492,
+        3.7675410000010743
+      ],
+      "medianMs": 3.747165999999197,
+      "nsPerOperation": 374.7165999999197
+    },
+    {
+      "id": "stream/write-sync-producer/10000",
+      "covers": [
+        "writeWorkbookStream"
+      ],
+      "operations": 10000,
+      "samplesMs": [
+        30.711959000000206,
+        31.674291999999696,
+        31.648666999999477,
+        31.05937499999891,
+        31.27179099999921,
+        31.02154100000007,
+        32.05554199999824
+      ],
+      "medianMs": 31.27179099999921,
+      "nsPerOperation": 3127.179099999921
+    },
+    {
+      "id": "stream/write-async-producer/10000",
+      "covers": [
+        "writeWorkbookStream"
+      ],
+      "operations": 10000,
+      "samplesMs": [
+        31.700582999999824,
+        32.116375000001426,
+        31.234166999998706,
+        30.8365419999991,
+        32.124040999999124,
+        32.15583300000071,
+        31.30958400000054
+      ],
+      "medianMs": 31.700582999999824,
+      "nsPerOperation": 3170.0582999999824
+    },
+    {
+      "id": "stream/read-stored-bytes/10000",
+      "covers": [
+        "readWorkbookRows"
+      ],
+      "operations": 10000,
+      "samplesMs": [
+        370.59733400000005,
+        365.88324999999895,
+        364.41150000000016,
+        370.40258299999914,
+        360.45737499999996,
+        365.3165000000008,
+        374.752625000001
+      ],
+      "medianMs": 365.88324999999895,
+      "nsPerOperation": 36588.324999999895
+    },
+    {
+      "id": "stream/read-stored-blob/10000",
+      "covers": [
+        "readWorkbookRows"
+      ],
+      "operations": 10000,
+      "samplesMs": [
+        378.5167500000007,
+        378.67758400000093,
+        376.4193750000013,
+        376.0095829999991,
+        377.61495900000045,
+        378.8942499999994,
+        378.6920420000006
+      ],
+      "medianMs": 378.5167500000007,
+      "nsPerOperation": 37851.67500000007
+    },
+    {
+      "id": "stream/read-stored-random-access/10000",
+      "covers": [
+        "readWorkbookRows"
+      ],
+      "operations": 10000,
+      "samplesMs": [
+        373.68512499999997,
+        379.15191699999923,
+        379.0646250000027,
+        377.73270799999955,
+        361.622166000001,
+        377.74233300000196,
+        372.3027499999989
+      ],
+      "medianMs": 377.73270799999955,
+      "nsPerOperation": 37773.270799999955
+    },
+    {
+      "id": "stream/read-deflated-bytes/10000",
+      "covers": [
+        "readWorkbookRows"
+      ],
+      "operations": 10000,
+      "samplesMs": [
+        368.82558300000164,
+        399.20420800000284,
+        360.6088750000017,
+        358.19937500000015,
+        361.5630829999973,
+        379.1065830000007,
+        364.30525000000125
+      ],
+      "medianMs": 364.30525000000125,
+      "nsPerOperation": 36430.525000000125
+    },
+    {
+      "id": "stream/read-deflated-blob/10000",
+      "covers": [
+        "readWorkbookRows"
+      ],
+      "operations": 10000,
+      "samplesMs": [
+        372.04995899999994,
+        379.5353749999995,
+        371.901332999998,
+        381.3288329999996,
+        363.39279199999874,
+        359.59341700000004,
+        359.4347909999997
+      ],
+      "medianMs": 371.901332999998,
+      "nsPerOperation": 37190.1332999998
+    },
+    {
+      "id": "stream/read-deflated-random-access/10000",
+      "covers": [
+        "readWorkbookRows"
+      ],
+      "operations": 10000,
+      "samplesMs": [
+        369.1436250000006,
+        361.6604159999988,
+        366.5139170000002,
+        360.5417500000003,
+        368.1738750000004,
+        363.73445899999933,
+        368.5817500000012
+      ],
+      "medianMs": 366.5139170000002,
+      "nsPerOperation": 36651.39170000002
+    },
+    {
+      "id": "xlsx/read-aborted/10000",
+      "covers": [
+        "readWorkbook"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.0020000000004074536,
+        0.0014169999994919635,
+        0.0013330000001587905,
+        0.001291999997192761,
+        0.0012500000011641532,
+        0.0012500000011641532,
+        0.001207999997859588
+      ],
+      "medianMs": 0.001291999997192761,
+      "nsPerOperation": 1291.999997192761
+    },
+    {
+      "id": "xlsx/write-aborted/10000",
+      "covers": [
+        "writeWorkbook"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.0015839999978197739,
+        0.0013340000004973263,
+        0.0012500000011641532,
+        0.0012500000011641532,
+        0.0012080000014975667,
+        0.0012080000014975667,
+        0.0012089999981981236
+      ],
+      "medianMs": 0.0012500000011641532,
+      "nsPerOperation": 1250.0000011641532
+    },
+    {
+      "id": "csv/read-aborted/10000",
+      "covers": [
+        "readCsv"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.0010419999998703133,
+        0.0009580000005371403,
+        0.0008749999979045242,
+        0.0008749999979045242,
+        0.0008749999979045242,
+        0.000875000001542503,
+        0.0008330000018759165
+      ],
+      "medianMs": 0.0008749999979045242,
+      "nsPerOperation": 874.9999979045242
+    },
+    {
+      "id": "csv/write-aborted/10000",
+      "covers": [
+        "writeCsv"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.0009580000005371403,
+        0.0009580000005371403,
+        0.0008340000022144523,
+        0.000875000001542503,
+        0.0008339999985764734,
+        0.0008749999979045242,
+        0.0008749999979045242
+      ],
+      "medianMs": 0.0008749999979045242,
+      "nsPerOperation": 874.9999979045242
+    },
+    {
+      "id": "stream/read-aborted/10000",
+      "covers": [
+        "readWorkbookRows"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.0027090000003227033,
+        0.002457999999023741,
+        0.002375000000029104,
+        0.0024999999986903276,
+        0.002375000000029104,
+        0.002334000000701053,
+        0.002375000000029104
+      ],
+      "medianMs": 0.002375000000029104,
+      "nsPerOperation": 2375.000000029104
+    },
+    {
+      "id": "stream/write-aborted/10000",
+      "covers": [
+        "writeWorkbookStream"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.001374999999825377,
+        0.0012090000018361025,
+        0.001083000002836343,
+        0.0011249999988649506,
+        0.001167000002169516,
+        0.0011249999988649506,
+        0.0011249999988649506
+      ],
+      "medianMs": 0.0011249999988649506,
+      "nsPerOperation": 1124.9999988649506
+    },
+    {
+      "id": "xlsx/read-limit/10000",
+      "covers": [
+        "readWorkbook"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.007792000000335975,
+        0.005875000002561137,
+        0.005500000002939487,
+        0.005208000002312474,
+        0.005042000000685221,
+        0.005166999999346444,
+        0.005083000000013271
+      ],
+      "medianMs": 0.005208000002312474,
+      "nsPerOperation": 5208.000002312474
+    },
+    {
+      "id": "csv/read-limit/10000",
+      "covers": [
+        "readCsv"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.9715840000026219,
+        0.9680829999997513,
+        0.9810829999987618,
+        0.9530419999973674,
+        0.9495000000024447,
+        0.9689580000012938,
+        0.995374999998603
+      ],
+      "medianMs": 0.9689580000012938,
+      "nsPerOperation": 968958.0000012938
+    },
+    {
+      "id": "stream/read-limit/10000",
+      "covers": [
+        "readWorkbookRows"
+      ],
+      "operations": 1,
+      "samplesMs": [
+        0.009500000000116415,
+        0.007874999999330612,
+        0.007416000000375789,
+        0.007332999997743173,
+        0.007000000001426088,
+        0.006875000002764864,
+        0.0072089999994204845
+      ],
+      "medianMs": 0.007332999997743173,
+      "nsPerOperation": 7332.999997743173
+    }
+  ]
+}

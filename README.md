@@ -567,3 +567,7 @@ for build, test, browser harness and benchmark commands.
 ## License
 
 Released under the [MIT License](LICENSE).
+
+Public API performance coverage is available through `npm run bench:api` and
+`npm run bench:api:node`. See [the API benchmark suite](benchmarks/API.md) for
+the runtime member inventory, grouped workloads, methodology and recorded results.

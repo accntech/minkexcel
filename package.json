@@ -48,6 +48,8 @@
     "docs:preview": "node docs/site/serve.mjs",
     "test:docs": "npm run docs:build && bun tests/docs.ts",
     "test:interop:features": "bun tests/feature-interop.ts && bun tests/presentation-interop.ts",
-    "test:interop:io": "bun tests/io-interop.ts"
+    "test:interop:io": "bun tests/io-interop.ts",
+    "bench:api": "npm run build && bun benchmarks/api.ts",
+    "bench:api:node": "npm run build && node benchmarks/api.ts"
   }
 }
