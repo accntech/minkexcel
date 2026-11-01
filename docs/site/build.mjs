@@ -13,31 +13,30 @@ const [manifest, bun, node, model, modelFeatures, csvSource, streamSource, boot,
   readFile(join(root, 'package.json'), 'utf8').then(JSON.parse),
   readFile(join(root, 'benchmarks/matrix.json'), 'utf8').then(JSON.parse),
   readFile(join(root, 'benchmarks/matrix-node.json'), 'utf8').then(JSON.parse),
-  readFile(join(root, 'src/model.ts'), 'utf8'),
-  readFile(join(root, 'src/model-features.ts'), 'utf8'),
-  readFile(join(root, 'src/csv.ts'), 'utf8'),
-  readFile(join(root, 'src/stream.ts'), 'utf8'),
+  readFile(join(root, 'types/model.d.ts'), 'utf8'),
+  readFile(join(root, 'types/model-features.d.ts'), 'utf8'),
+  readFile(join(root, 'types/csv.d.ts'), 'utf8'),
+  readFile(join(root, 'types/stream.d.ts'), 'utf8'),
   readFile(join(root, 'docs/site/boot.js'), 'utf8'),
   readFile(join(root, 'benchmarks/template.json'), 'utf8').then(JSON.parse),
   readFile(join(root, 'benchmarks/template-node.json'), 'utf8').then(JSON.parse),
 ]);
-const publicTypes = [model, modelFeatures, csvSource, streamSource].map(source => {
-  const prefix = source.slice(0, source.search(/\n(?:function |type CsvLimits|const encoder)/));
-  return [...prefix.matchAll(/export type [\s\S]*?;(?=\n(?:export type |\n|\/\*\*)|\s*$)/g)]
-    .map(match => match[0].replaceAll("import('./model.js').", '')).join('\n');
-}).join('\n\n');
+const publicTypes = [model, modelFeatures, csvSource, streamSource].map(source =>
+  [...source.matchAll(/^export type [\s\S]*?(?=^(?:export |declare )|(?![\s\S]))/gm)]
+    .map(match => match[0].trim().replaceAll("import('./model.js').", '')).join('\n')
+).join('\n\n');
 const documents = pages({
   version: manifest.version, bun, node, templateBun, templateNode, timingChart, sizeChart, resultsTable,
   types: publicTypes,
 });
 const [introduction, publicExports, reader] = await Promise.all([
   readFile(join(root, 'docs/site/llms.txt'), 'utf8'),
-  readFile(join(root, 'src/index.ts'), 'utf8'),
-  readFile(join(root, 'src/read.ts'), 'utf8'),
+  readFile(join(root, 'types/index.d.ts'), 'utf8'),
+  readFile(join(root, 'src/read.js'), 'utf8'),
 ]);
 const llmsFull = llmsFullGuide({
   introduction, version: manifest.version, exports: publicExports,
-  limitFields: [...reader.match(/const defaultLimits: Limits = \{([\s\S]*?)\n\};/)[1].matchAll(/(\w+):/g)].map(match => match[1]),
+  limitFields: [...reader.match(/const defaultLimits = \{([\s\S]*?)\n\};/)[1].matchAll(/(\w+):/g)].map(match => match[1]),
   datasets: [bun, node],
   documents: pages({ version: manifest.version, bun, node, templateBun, templateNode, types: publicTypes, timingChart: () => '', sizeChart: () => '', resultsTable: () => '' }),
 });

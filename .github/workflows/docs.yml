@@ -6,21 +6,23 @@ on:
     paths:
       - 'docs/**'
       - 'benchmarks/matrix*.json'
-      - 'src/model.ts'
+      - 'src/**'
+      - 'types/**'
       - 'assets/icon.png'
       - 'package.json'
       - 'tools/**'
-      - 'tests/docs.ts'
+      - 'tests/docs.js'
       - '.github/workflows/docs.yml'
   pull_request:
     paths:
       - 'docs/**'
       - 'benchmarks/matrix*.json'
-      - 'src/model.ts'
+      - 'src/**'
+      - 'types/**'
       - 'assets/icon.png'
       - 'package.json'
       - 'tools/**'
-      - 'tests/docs.ts'
+      - 'tests/docs.js'
       - '.github/workflows/docs.yml'
   workflow_dispatch:
 
@@ -53,7 +55,7 @@ jobs:
       - name: Install Chromium
         run: bun tools/node_modules/@playwright/test/cli.js install --with-deps chromium
       - name: Verify documentation
-        run: bun tests/docs.ts
+        run: bun tests/docs.js
       - name: Upload GitHub Pages artifact
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v4

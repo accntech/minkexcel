@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import { Workbook } from '../src/model.js';
+
+ const ExcelJS = (await import('../tools/node_modules/exceljs/excel.js')).default;
+ const { readWorkbook, writeWorkbook } = await import('../src/index.js');
+ const book = new Workbook(), sheet = book.addWorksheet('Features');
+ sheet.getCell('B2').note = { texts: [{ text: 'Bold note', font: { bold: true } }], margins: { insetmode: 'custom', inset: [1, 2, 3, 4] }, editAs: 'twoCells' };
+ sheet.addTable({name:'Items',ref:'D1',columns:[{name:'Item'},{name:'Count',totalsRowFunction:'sum'}],rows:[['Desk',2]],totalsRow:true});
+ sheet.addConditionalFormatting({ref:'F1:F9',rules:[{type:'dataBar',gradient:false,border:true,axisPosition:'middle',negativeFillColor:{argb:'FFFF0000'},cfvo:[{type:'min'},{type:'max'}]}]});
+ const imageId = book.addImage({extension:'png',base64:'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aM3sAAAAASUVORK5CYII='});
+ sheet.addImage(imageId,{tl:{col:1,row:4},ext:{width:64,height:32},hyperlinks:{hyperlink:'https://example.com/image'}});
+ sheet.addBackgroundImage(imageId);
+ const foreign = new ExcelJS.Workbook();
+ await foreign.xlsx.load(await writeWorkbook(book));
+ const imported = foreign.getWorksheet(1) ;
+ assert.equal(imported.getCell('B2').note.texts[0].text, 'Bold note');
+ assert.deepEqual(imported.getCell('B2').note.margins.inset, [1,2,3,4]);
+ assert.equal(imported.getCell('B2').note.editAs, 'twoCells');
+ assert.equal(imported.getTables()[0].name, 'Items');
+ assert.equal(imported.getImages()[0].range.hyperlinks.hyperlink, 'https://example.com/image');
+ assert.equal(imported.conditionalFormattings[0].rules[0].gradient, false);
+ assert.equal(imported.conditionalFormattings[0].rules[0].axisPosition, 'middle');
+ assert.deepEqual(imported.conditionalFormattings[0].rules[0].negativeFillColor, {argb:'FFFF0000'});
+ const editable = await readWorkbook(new Uint8Array(await foreign.xlsx.writeBuffer()), {preservePresentation:true});
+ assert.deepEqual(editable.getWorksheet(1) .getCell('B2').note.texts, [{text:'Bold note',font:{bold:true}}]);
+ assert.deepEqual(editable.getWorksheet(1) .getCell('B2').note.margins.inset, [1,2,3,4]);
+ assert.deepEqual(editable.getWorksheet(1) .tables.get('Items') .model.rows, [['Desk',2]]);
+ const second = new ExcelJS.Workbook(); await second.xlsx.load(await writeWorkbook(editable));
+ assert.equal(second.getWorksheet(1) .getImages().length, 1);
+ assert.equal(second.getWorksheet(1) .conditionalFormattings[0].rules[0].gradient, false);
+
+console.log('Feature interoperability passed: MinkExcel → ExcelJS → MinkExcel → ExcelJS.');

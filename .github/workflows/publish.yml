@@ -44,21 +44,20 @@ jobs:
         with:
           bun-version: '1.4.0'
 
-      - name: Set package version from release tag and select npm tag
+      - name: Verify package version matches release tag and select npm tag
         id: release
         env:
           RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
           RELEASE_PRERELEASE: ${{ github.event.release.prerelease }}
         run: |
           node --input-type=module <<'NODE'
-          import { execFileSync } from 'node:child_process';
           import { readFileSync, appendFileSync } from 'node:fs';
           const tag = process.env.RELEASE_TAG;
           if (!/^v?(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/.test(tag)) {
             throw new Error('Release tag must be a version such as v0.1.1 or v0.2.0-beta.1');
           }
-          execFileSync('npm', ['version', tag.replace(/^v/, ''), '--no-git-tag-version', '--allow-same-version'], { stdio: 'inherit' });
           const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
+          if (version !== tag.replace(/^v/, '')) throw new Error('Release tag does not match package.json version.');
           const prerelease = process.env.RELEASE_PRERELEASE === 'true' || version.includes('-');
           appendFileSync(process.env.GITHUB_OUTPUT, `npm-tag=${prerelease ? 'next' : 'latest'}\n`);
           NODE
@@ -66,13 +65,13 @@ jobs:
       - name: Install build tools
         run: bun install --cwd tools --frozen-lockfile --ignore-scripts
 
-      - name: Run tests
-        run: bun run test
-
-      - name: Build and check ExcelJS interoperability
+      - name: Build and run tests
         run: |
           bun run build
-          bun run test:interop
+          bun run test
+
+      - name: Check ExcelJS interoperability
+        run: bun run test:interop
 
       - name: Check consumer tree-shaking
         run: bun run test:treeshaking

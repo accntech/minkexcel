@@ -1,7 +1,7 @@
 import { icon } from "./icons.mjs";
 export const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function highlight(text, language) {
-  if (!language.includes('TypeScript') && language !== 'Signatures') return escape(text);
+  if (!language.includes('TypeScript') && language !== 'JavaScript' && language !== 'Signatures') return escape(text);
   const tokens = /("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`[^`]*`)|(\/\/[^\n]*)|\b(import|from|export|const|let|new|await|async|function|return|if|else|throw|try|catch|for|of|type|interface|extends|readonly|true|false|null|undefined|void|number|string|boolean)\b|\b(\d+(?:\.\d+)?)\b/g;
   let output = '', position = 0;
   for (const match of text.matchAll(tokens)) {
@@ -12,7 +12,7 @@ function highlight(text, language) {
   }
   return output + escape(text.slice(position));
 }
-export const code = (text, language = 'TypeScript') => `<div class="code-block"><div class="code-heading"><span>${language}</span><button type="button" class="copy" aria-label="Copy code" hidden>${icon('copy')}<span>Copy</span></button></div><pre tabindex="0" aria-label="${language} code"><code>${highlight(text.trim(), language)}</code></pre></div>`;
+export const code = (text, language = 'JavaScript') => `<div class="code-block"><div class="code-heading"><span>${language}</span><button type="button" class="copy" aria-label="Copy code" hidden>${icon('copy')}<span>Copy</span></button></div><pre tabindex="0" aria-label="${language} code"><code>${highlight(text.trim(), language)}</code></pre></div>`;
 const note = (title, text) => `<aside class="note">${icon("document-text")}<div><strong>${title}</strong><p>${text}</p></div></aside>`;
 const table = (headers, rows) => `<div class="table-wrap" tabindex="0" role="region" aria-label="Data table; scroll horizontally if needed"><table role="table"><thead><tr>${headers.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(row => `<tr>${row.map((cell, i) => `<${i ? 'td' : 'th scope="row"'}>${cell}</${i ? 'td' : 'th'}>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const section = (id, title, body) => `<section id="${id}"><h2>${title}<a class="anchor" href="#${id}" aria-label="Link to ${title}">#</a></h2>${body}</section>`;
@@ -25,7 +25,7 @@ export function pages({ version, bun, node, templateBun, templateNode, timingCha
     { slug: 'index', label: 'Introduction', title: 'Introduction', description: 'MinkExcel is a small, dependency-free library for reading XLSX values and creating formatted spreadsheet reports in JavaScript.', category: 'Overview', body: `
       <div class="hero-actions"><a class="button primary" href="getting-started/">Getting started ${icon("arrow-right")}</a><a class="text-link" href="api/">API reference ${icon("arrow-right")}</a></div>
       ${code('npm install minkexcel', 'Terminal')}
-      <div class="package-facts"><span>${icon('check-circle')} Zero runtime dependencies</span><span>${icon('code-square')} ESM + TypeScript</span><span>${icon('download')} 15.1 KiB gzip¹</span></div>
+      <div class="package-facts"><span>${icon('check-circle')} Zero runtime dependencies</span><span>${icon('code-square')} JavaScript ESM + types</span><span>${icon('download')} 15.1 KiB gzip¹</span></div>
       ${section('why', 'Why this project exists', `<p>Many applications need a straightforward spreadsheet workflow: export a data grid, create a formatted report, or read uploaded rows. A broad workbook library can bring more code and a larger feature surface than those jobs require.</p><p>MinkExcel was developed to give those common ExcelJS workflows a smaller, focused implementation. It keeps familiar worksheet methods, owns its ZIP and XML processing, and uses standard web APIs for export compression. The result is a library with no runtime npm dependencies that works in browsers, module Web Workers, Bun and Node.js.</p><p>Its priorities are fast processing, predictable cell values and dependable file handling. Leading-zero identifiers stay strings, literal Excel escape sequences stay literal, and imports validate archive checksums with explicit resource bounds.</p>`)}
       ${section('principles', 'A small surface, by design', `<div class="principles"><article>${icon("upload", "mini-icon")}<h3>Export application data</h3><p>Build new XLSX reports with fonts, number formats, merges, frozen headings and print settings.</p></article><article>${icon("download", "mini-icon")}<h3>Read the values you need</h3><p>Extract strings, numbers, booleans, dates, errors and cached formulas from uploaded workbooks.</p></article><article>${icon("shield-check", "mini-icon")}<h3>Check the file boundary</h3><p>CRC32 validation, strict XML handling, bounded decompression and configurable import limits.</p></article></div>`)}
       ${note('Choose the right scope', 'Default import extracts values. Use preserveTemplate: true to retain original formatting, layout, comments and protection while editing cell values. Template mode keeps presentation in the original XML. Use preservePresentation: true instead to reconstruct supported editable presentation features; the modes are mutually exclusive. See the <a href="comparison/">implementation comparison</a>.')}
@@ -65,13 +65,13 @@ products.eachRow((row, number) => {
   if (number === 1) return; // Skip this report's header.
   console.log(row.getCell(1).value, row.getCell(3).value);
 });`) + `<p><code>readWorkbook</code> creates a new workbook. Import extracts values and cached formula results; presentation is not restored.</p>`)}
-      ${section('browser', 'Browser files and downloads', code(`import { readWorkbook, writeWorkbook, type Workbook } from "minkexcel";
+      ${section('browser', 'Browser files and downloads', code(`import { readWorkbook, writeWorkbook } from "minkexcel";
 
-async function importFile(file: File): Promise<Workbook> {
+async function importFile(file) {
   return readWorkbook(new Uint8Array(await file.arrayBuffer()));
 }
 
-async function downloadWorkbook(book: Workbook) {
+async function downloadWorkbook(book) {
   const bytes = await writeWorkbook(book);
   const blob = new Blob([bytes.slice().buffer], {
     type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -125,7 +125,7 @@ sheet.getCell("D2").fill = {
 sheet.autoFilter = { from: "A2", to: "D4" };
 sheet.headerFooter.oddFooter = "Page &P of &N";
 const reportBytes = await writeWorkbook(report);`) + note('Dates and formulas', 'Export serializes Date timestamps using UTC and the workbook’s 1900 or 1904 date system; import recognizes both. Use Date.UTC for date-only values. Formula text has no leading =. Supply cached results yourself: MinkExcel does not calculate formulas. Imported formula date results stay numeric serials. Shared-formula followers become explicit formulas with adjusted relative references; absolute references and caches are retained. Expanded follower formula characters are bounded by the numeric totalBytes limit, separately from archive bytes. Template mode retains original shared XML and rejects edits to those ranges.'))}
-      ${section('workers', 'Move larger jobs into a Web Worker', `<p>Workbooks are processed in memory. For a responsive browser interface, use a module Web Worker and transfer the XLSX byte buffer back to the main thread. Bundle the worker through your application tooling.</p>` + code(`// workbook.worker.ts
+      ${section('workers', 'Move larger jobs into a Web Worker', `<p>Workbooks are processed in memory. For a responsive browser interface, use a module Web Worker and transfer the XLSX byte buffer back to the main thread. Bundle the worker through your application tooling.</p>` + code(`// workbook.worker.js
 import { Workbook, writeWorkbook } from "minkexcel";
 
 self.onmessage = async (event) => {
@@ -138,7 +138,7 @@ self.onmessage = async (event) => {
   } catch (error) {
     self.postMessage({ error: String(error) });
   }
-};`) + code(`const worker = new Worker(new URL("./workbook.worker.ts", import.meta.url), {
+};`) + code(`const worker = new Worker(new URL("./workbook.worker.js", import.meta.url), {
   type: "module",
 });
 worker.onmessage = ({ data }) => {
@@ -154,9 +154,8 @@ worker.postMessage([["SKU", "Price"], ["001234567", 1234.56]]);`))}
       ${section('tree-shaking', 'Import only what you use', code('import { Workbook, writeWorkbook } from "minkexcel";') + `<p>ES modules and <code>sideEffects: false</code> let application bundlers remove unused exports. Export-only builds can exclude the reader and inflater. Model-only builds can exclude ZIP and XML processing.</p>` + table(['Public imports', 'Minified bytes', 'Gzip bytes'], [['Workbook', '21,754', '6,933'], ['Workbook + writeWorkbook', '70,482', '23,464'], ['readWorkbook', '70,511', '22,941'], ['All public exports', '136,114', '43,476']]) + `<p>Measured with Bun 1.4.0 on November 1, 2026, excluding declarations and the icon. Methods on retained model classes generally remain. Direct browser or Node imports without bundling do not remove unused files.</p>`)}
       ${section('source', 'Build from source', code(`git clone https://github.com/accntech/minkexcel.git
 cd minkexcel
-bun install --cwd tools --frozen-lockfile --ignore-scripts
-bun run build
-bun run test`, 'Terminal') + `<p>Optional contributor tools are isolated in <code>tools/</code>. The build writes ES modules and declarations to <code>dist/</code>. Read the <a href="https://github.com/accntech/minkexcel/blob/main/CONTRIBUTING.md">contributor guide</a> for browser, interoperability and package checks.</p>`)}
+npm run build
+bun run test`, 'Terminal') + `<p>Optional contributor tools are isolated in <code>tools/</code>. The compiler-free Node.js build copies plain JavaScript from <code>src/</code> and maintained declarations from <code>types/</code> to <code>dist/</code>. No tools installation is needed to build. Read the <a href="https://github.com/accntech/minkexcel/blob/main/CONTRIBUTING.md">contributor guide</a> for browser, interoperability and package checks.</p>`)}
       ${section('scope', 'Supported file scope', `<p>MinkExcel handles XLSX ZIP32 archives with STORE or DEFLATE compression. It does not read legacy XLS, ZIP64 or encrypted workbooks. Macro and chart authoring are unsupported. Images, tables, validation and conditional formatting have supported editing APIs; x14 data bars are supported; x14-only and custom icon sets are rejected. Template mode retains existing archive parts opaquely.</p>` + note('Import boundaries', 'The default file limit is 5 MiB. Row, column, cell and decompression limits also apply together. See <a href="api/#read-limits">ReadLimits</a> before accepting larger uploads.'))}
     ` },
     { slug: 'api', label: 'API reference', title: 'API reference', description: 'The complete public surface for MinkExcel '+version+'. All row and column positions are one-based.', category: 'Reference', body: `
@@ -221,7 +220,7 @@ const book = new Workbook();
 book.addWorksheet("Data").addRow(["001234", 42]);
 const bytes = await writeWorkbook(book);`)}</div></div>`)}
       ${section('differences', 'Implementation differences that matter', `<p>Column definitions support keys and headers, and rows can be added as keyed objects. Its <code>row.values</code> setter accepts zero-based inputs even though the getter returns a one-based sparse array. Do not assign a copied ExcelJS sparse row array without adapting the indexing.</p><p><code>readWorkbook</code> returns a new workbook. Default imports extract values; preserveTemplate retains original parts for cell value edits. It does not populate a pre-existing object. The workbook.xlsx facade is not implemented; adapt I/O to the top-level functions. The library returns <code>Uint8Array</code> bytes and leaves files, network requests and downloads to your application.</p>` + table(['Capability', 'MinkExcel', 'ExcelJS 4.4.0'], [['Runtime npm dependencies', 'None', 'Nine direct dependencies plus transitive dependencies'], ['File formats', 'XLSX and CSV', 'XLSX and CSV'], ['Imported presentation', 'Default: values; template retention or editable presentation opt-in', 'Supported styles and workbook features; not lossless for arbitrary files'], ['Export styling', 'Fonts, patterns and gradients, borders, protection and print settings', 'Broader styling, including gradient fills'], ['Rich text / hyperlinks', 'Editable with presentation import', 'Rich text and hyperlink values'], ['Images / tables / validation', 'Supported subset; x14-only and custom icon sets rejected', 'Supported, with feature limitations'], ['Formulas', 'Text + supplied cached result; no calculation', 'Text + supplied result; no calculation'], ['Processing', 'In-memory model or incremental row streaming; limits and optional AbortSignal', 'Document model and Node streaming reader/writer'], ['Browser', 'ESM; export needs CompressionStream and Web Streams', 'Document-model browser bundles; streaming excluded']]) + `<p class="fine-print">Comparison is pinned to the benchmark’s ExcelJS version. Sources: <a href="https://github.com/exceljs/exceljs/blob/v4.4.0/README.md">ExcelJS 4.4.0 documentation</a> and <a href="https://github.com/exceljs/exceljs/blob/v4.4.0/package.json">package manifest</a>.</p>`)}
-      ${section('integrity', 'Recorded integrity checks', `<p>These checks use identical values or input file bytes. Text preservation checks each writer with both readers. File checks use default public import options.</p>` + table(['Check', 'MinkExcel', 'ExcelJS 4.4.0'], [['Literal _x0041_ / _x005F_ text', 'Preserved', 'Changed'], ['Carriage return in cell text', 'Preserved', 'Changed'], ['Unicode, XML characters, spaces', 'Preserved', 'Preserved'], ['Mismatched declared CRC32', 'Rejected', 'Accepted'], ['Truncated ZIP archive', 'Rejected', 'Rejected'], ['Rebound reserved xml prefix', 'Rejected', 'Accepted'], ['Worksheet DTD', 'Rejected', 'Accepted']]) + `<p>MinkExcel validates CRC32, enforces XML namespace rules and rejects DTDs. External relationships are never fetched. These are specific tested cases; reliability depends on the features and files your application uses. <a href="https://github.com/accntech/minkexcel/blob/main/benchmarks/reliability.ts">Read the reproducible checks</a>.</p>`)}
+      ${section('integrity', 'Recorded integrity checks', `<p>These checks use identical values or input file bytes. Text preservation checks each writer with both readers. File checks use default public import options.</p>` + table(['Check', 'MinkExcel', 'ExcelJS 4.4.0'], [['Literal _x0041_ / _x005F_ text', 'Preserved', 'Changed'], ['Carriage return in cell text', 'Preserved', 'Changed'], ['Unicode, XML characters, spaces', 'Preserved', 'Preserved'], ['Mismatched declared CRC32', 'Rejected', 'Accepted'], ['Truncated ZIP archive', 'Rejected', 'Rejected'], ['Rebound reserved xml prefix', 'Rejected', 'Accepted'], ['Worksheet DTD', 'Rejected', 'Accepted']]) + `<p>MinkExcel validates CRC32, enforces XML namespace rules and rejects DTDs. External relationships are never fetched. These are specific tested cases; reliability depends on the features and files your application uses. <a href="https://github.com/accntech/minkexcel/blob/main/benchmarks/reliability.js">Read the reproducible checks</a>.</p>`)}
       ${section('performance', 'Compare the measured workloads', `<p>Across the November 1, 2026, 10,000-row tests, exports were ${Math.min(...ratios).toFixed(1)}–${Math.max(...ratios).toFixed(1)}× faster. The reader scopes differ: MinkExcel reads values while ExcelJS builds a richer presentation model. Explore runtime, workload and size differences on the <a href="benchmarks/">benchmark page</a>.</p>`)}
     ` },
     { slug: 'benchmarks', label: 'Benchmarks', title: 'Benchmarks', description: 'Recorded measurements, raw samples and the context to interpret them.', category: 'Measurements', body: `
@@ -235,7 +234,7 @@ bun run bench:template:node`, 'Terminal') + `<p>Run sequentially after building.
       ${section('reproduce', 'Reproduce the comparison', code(`bun install --cwd tools --frozen-lockfile --ignore-scripts
 bun run build
 XLSX_BENCH_ITERATIONS=${bun.metadata.iterations} bun run bench:matrix
-XLSX_BENCH_ITERATIONS=${node.metadata.iterations} npm run bench:node`, 'Terminal') + `<p>Run sequentially on an otherwise idle machine. The Node command needs native TypeScript type stripping. Measurements write to <code>benchmarks/matrix.json</code> and <code>benchmarks/matrix-node.json</code>. Rebuild this documentation to pick up updated data.</p><p>Inspect the <a href="https://github.com/accntech/minkexcel/blob/main/benchmarks/matrix.ts">benchmark implementation</a> and the <a href="https://github.com/accntech/minkexcel/blob/main/CONTRIBUTING.md#benchmarks">reproduction guide</a>.</p>`)}
+XLSX_BENCH_ITERATIONS=${node.metadata.iterations} npm run bench:node`, 'Terminal') + `<p>Run sequentially on an otherwise idle machine. The benchmark harness and library run as plain JavaScript. Measurements write to <code>benchmarks/matrix.json</code> and <code>benchmarks/matrix-node.json</code>. Rebuild this documentation to pick up updated data.</p><p>Inspect the <a href="https://github.com/accntech/minkexcel/blob/main/benchmarks/matrix.js">benchmark implementation</a> and the <a href="https://github.com/accntech/minkexcel/blob/main/CONTRIBUTING.md#benchmarks">reproduction guide</a>.</p>`)}
     ` },
   ];
 }

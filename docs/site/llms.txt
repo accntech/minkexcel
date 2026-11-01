@@ -1,6 +1,6 @@
 # MinkExcel
 
-> MinkExcel is a dependency-free JavaScript and TypeScript library for reading XLSX values and exporting formatted spreadsheet reports. It provides a focused subset of familiar ExcelJS workbook APIs for browsers, module Web Workers, Bun and Node.js.
+> MinkExcel is a dependency-free JavaScript library with TypeScript declarations for reading XLSX values and exporting formatted spreadsheet reports. It provides a focused subset of familiar ExcelJS workbook APIs for browsers, module Web Workers, Bun and Node.js.
 
 Install with `npm install minkexcel`. The package is ESM-only and includes TypeScript declarations. Use named imports such as `Workbook`, `readWorkbook` and `writeWorkbook`. The application supplies and saves `Uint8Array` bytes; the library does not perform filesystem or network I/O.
 
@@ -36,6 +36,6 @@ Important behavior:
 ## Optional
 
 - [Repository README](https://raw.githubusercontent.com/accntech/minkexcel/main/README.md): Package overview, examples and compatibility information in Markdown.
-- [Public exports](https://raw.githubusercontent.com/accntech/minkexcel/main/src/index.ts): Authoritative package entry point.
-- [Workbook model](https://raw.githubusercontent.com/accntech/minkexcel/main/src/model.ts): Model classes and public formatting/value types.
+- [Public exports](https://raw.githubusercontent.com/accntech/minkexcel/main/src/index.js): Authoritative package entry point.
+- [Workbook model](https://raw.githubusercontent.com/accntech/minkexcel/main/src/model.js): Model classes; public formatting/value types are maintained in types/model.d.ts.
 - [Contributor guide](https://raw.githubusercontent.com/accntech/minkexcel/main/CONTRIBUTING.md): Build, testing and benchmark reproduction instructions.

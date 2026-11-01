@@ -10,7 +10,9 @@
 A simple, fast replacement for common ExcelJS XLSX import/export
 workflows, with **zero runtime dependencies**. Export application data, create
 formatted reports and read spreadsheet values in browsers, Web Workers, Bun
-and Node.js. The package ships ES modules and TypeScript declarations.
+and Node.js. The implementation is plain JavaScript ES modules with TypeScript
+declarations for typed consumers. Building the package needs only Node.js;
+there is no compiler or bundler dependency.
 
 MinkExcel prioritizes fast processing and dependable file handling: bounded
 imports, CRC32 validation, strict XML checks and preservation of literal cell
@@ -59,8 +61,8 @@ Verified on November 1, 2026:
 These are verified versions, not minimum supported versions. Other browsers
 and runtime versions need validation in your application.
 
-The full browser ESM bundle measures **132.9 KiB minified** (136,114 bytes) and
-**42.5 KiB gzipped** (43,476 bytes), using Bun 1.4.0 on November 1, 2026. This
+The full browser ESM bundle measures **133.3 KiB minified** (136,469 bytes) and
+**42.6 KiB gzipped** (43,653 bytes), using Bun 1.4.0 on November 1, 2026. This
 covers all public exports and excludes declarations and the icon. See
 [contributor instructions](https://github.com/accntech/minkexcel/blob/main/CONTRIBUTING.md)
 to reproduce the measurement.
@@ -82,9 +84,9 @@ Consumer bundles measured with Bun 1.4.0 on November 1, 2026:
 | Public imports | Minified bytes | Gzip bytes |
 | --- | ---: | ---: |
 | `Workbook` | 21,754 | 6,933 |
-| `Workbook`, `writeWorkbook` | 70,482 | 23,464 |
-| `readWorkbook` | 70,511 | 22,941 |
-| All public exports | 136,114 | 43,476 |
+| `Workbook`, `writeWorkbook` | 70,837 | 23,663 |
+| `readWorkbook` | 70,750 | 23,054 |
+| All public exports | 136,469 | 43,653 |
 
 Sizes depend on the bundler and the APIs your application uses. Methods on
 retained model classes generally remain. Direct browser or Node.js imports
@@ -136,13 +138,13 @@ populated entries in position order, skipping blank rows and cells.
 ### Browser files and downloads
 
 ```ts
-import { readWorkbook, writeWorkbook, type Workbook } from "minkexcel";
+import { readWorkbook, writeWorkbook } from "minkexcel";
 
-async function importFile(file: File): Promise<Workbook> {
+async function importFile(file) {
   return readWorkbook(new Uint8Array(await file.arrayBuffer()));
 }
 
-async function downloadWorkbook(book: Workbook): Promise<void> {
+async function downloadWorkbook(book) {
   const bytes = await writeWorkbook(book);
   const blob = new Blob([bytes.slice().buffer], {
     type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -464,7 +466,7 @@ template mode retains original parts for value edits. MinkExcel keeps the
 top-level I/O functions and does not expose `workbook.xlsx.load/writeBuffer`.
 
 The capability comparison describes the current MinkExcel implementation against
-ExcelJS 4.4.0. The benchmark data records the pre-release build as MinkExcel 0.1.2, compared with ExcelJS 4.4.0. ExcelJS features are documented in its
+ExcelJS 4.4.0. The refreshed benchmarks measure the optimized JavaScript build against ExcelJS 4.4.0. Raw records retain their measurement-time version and Git metadata where available. ExcelJS features are documented in its
 [versioned README](https://github.com/exceljs/exceljs/blob/v4.4.0/README.md)
 and dependencies in its
 [manifest](https://github.com/exceljs/exceljs/blob/v4.4.0/package.json).
@@ -484,17 +486,17 @@ and dependencies in its
 ### Measured performance
 
 The November 1, 2026, 10,000-row numeric, text and mixed workloads measured exports
-about **2.0–3.0× faster** and value imports **1.1–1.4× faster**
+about **2.6–3.7× faster** and value imports **1.2–1.6× faster**
 than ExcelJS 4.4.0 in these local runs:
 
 | Runtime | Workload, 10,000 rows | MinkExcel export ms | ExcelJS export ms | MinkExcel import ms | ExcelJS import ms |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Bun | Numeric | 49.5 | 109.2 | 66.2 | 92.1 |
-| Bun | Text | 62.3 | 123.8 | 84.6 | 111.7 |
-| Bun | Mixed | 61.6 | 126.8 | 80.4 | 112.4 |
-| Node.js | Numeric | 57.9 | 172.7 | 67.5 | 80.9 |
-| Node.js | Text | 68.1 | 185.5 | 85.9 | 94.3 |
-| Node.js | Mixed | 66.9 | 192.7 | 76.3 | 89.5 |
+| Bun | Numeric | 38.8 | 117.9 | 59.1 | 96.9 |
+| Bun | Text | 48.4 | 126.6 | 75.4 | 120.2 |
+| Bun | Mixed | 47.7 | 140.1 | 72.8 | 119.2 |
+| Node.js | Numeric | 49.2 | 180.7 | 63.4 | 84.3 |
+| Node.js | Text | 59.3 | 204.0 | 80.1 | 99.8 |
+| Node.js | Mixed | 56.5 | 203.3 | 73.1 | 92.8 |
 
 Measured November 1, 2026 on an Apple M4 Pro. Each worksheet has eight columns
 plus a header. Times are medians of 7 samples after one warmup, using the
@@ -515,6 +517,13 @@ to reproduce them.
 The export optimization comparison records before/after samples, controlled Node
 measurements and validation results in [export-optimization.json](benchmarks/export-optimization.json).
 
+A separate controlled comparison of the JavaScript export optimizations records
+24–27% lower write times on Node and 24–26% on Bun for 10,000-row workloads.
+It times serialization of prebuilt workbooks, alternating baseline and optimized
+runs with 11 samples after two warmups. See the [Node samples](benchmarks/export-js-optimization-node.json),
+[Bun samples](benchmarks/export-js-optimization-bun.json) and
+[methodology](benchmarks/API.md#controlled-javascript-export-comparison).
+
 ### Payroll template workflow
 
 The separate template benchmark measures value-only import, preserving import
@@ -524,8 +533,8 @@ protection, frozen headings, print settings and formulas outside the timings.
 
 | Runtime | Employees | MinkExcel template import ms | ExcelJS import ms | MinkExcel edit workflow ms | ExcelJS edit workflow ms |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Bun | 10,000 | 56.0 | 60.5 | 116.0 | 122.6 |
-| Node.js | 10,000 | 63.3 | 54.5 | 134.1 | 141.2 |
+| Bun | 10,000 | 47.6 | 64.6 | 97.1 | 128.0 |
+| Node.js | 10,000 | 58.8 | 57.4 | 125.5 | 148.2 |
 
 Template mode retains archive parts for value edits; ExcelJS builds an editable
 presentation model. It retains more data than a value-only import. Neither
@@ -553,7 +562,7 @@ MinkExcel's reader validates CRC32, enforces XML namespace rules and rejects
 DTDs. Configurable import bounds also reject invalid limit values instead of
 silently disabling checks. These results cover specific cases; ExcelJS has
 broader workbook support, and reliability still depends on the features and
-files your application uses. See the [reproducible checks](benchmarks/reliability.ts)
+files your application uses. See the [reproducible checks](benchmarks/reliability.js)
 and [recorded values](benchmarks/reliability.json).
 
 ## Development

@@ -5,7 +5,7 @@ participating in the project. It describes community expectations and how to
 report concerns.
 
 The library manifest has no runtime, development or peer dependencies.
-TypeScript, Playwright, Istanbul instrumentation and the ExcelJS benchmark
+Playwright, Istanbul instrumentation and the ExcelJS benchmark
 reference are isolated in `tools/package.json`, with their own lockfile. Unit tests use Bun's built-in
 runner and Node's built-in compressor/inflater as independent DEFLATE references.
 
@@ -57,12 +57,16 @@ browser/benchmark scripts need Bun. The current release workflow uses Node.js 24
 and Bun 1.4.0.
 
 ```sh
-bun install --cwd tools --frozen-lockfile --ignore-scripts
-bun run build
+npm run build
 bun run test
 ```
 
-The build writes ES modules and TypeScript declarations to `dist/`.
+The build uses Node.js builtins to copy plain JavaScript ES modules from `src/`
+and maintained TypeScript declarations from `types/` into `dist/`. It requires
+no package installation, compiler or bundler. Keep `types/` aligned with changes
+to the JavaScript public API; declarations are maintained separately.
+Install optional tools with `bun install --cwd tools --frozen-lockfile --ignore-scripts`
+when running browser, interoperability or instrumented coverage checks.
 Unit tests and synthetic workbook fixtures live in `tests/`; unit tests can also
 run without installing the optional tools.
 
@@ -111,7 +115,7 @@ bun tools/node_modules/@playwright/test/cli.js install chromium
 bun run test:browser
 ```
 
-`tests/browser.ts` builds through a consumer entry and tests compressed import/export,
+`tests/browser.js` builds through a consumer entry and tests compressed import/export,
 a Blob roundtrip, scalar values and a module Web Worker. It uses a local server
 and Playwright's Chromium. This harness does not verify Firefox or Safari.
 
@@ -156,12 +160,12 @@ XLSX_BENCH_ITERATIONS=7 bun run bench:template
 XLSX_BENCH_ITERATIONS=7 bun run bench:template:node
 ```
 
-`benchmarks/matrix.ts` tests numeric, text and mixed data at 100, 1,000 and
+`benchmarks/matrix.js` tests numeric, text and mixed data at 100, 1,000 and
 10,000 rows with eight columns. It imports the built ES modules, includes
 workbook construction in export timing and feeds identical compressed input to
 both readers. Headers include borders, print settings include horizontal centering,
 and last-modifier metadata is independent of the creator. Every data cell is verified with both readers outside timings,
-including a MinkExcel roundtrip. Node requires native TypeScript type stripping;
+including a MinkExcel roundtrip. Node runs the JavaScript benchmark directly;
 the command was verified with Node 24.12.0.
 
 Bun writes `benchmarks/matrix.json`; Node writes
@@ -171,10 +175,10 @@ and scope differences with each result. No AbortSignal is supplied. MinkExcel
 imports values; ExcelJS also builds a richer presentation model. These checks
 do not measure streaming, peak memory or browser speed.
 
-`benchmarks/template.ts` measures value-only import, template-preserving import
+`benchmarks/template.js` measures value-only import, template-preserving import
 and the complete import/edit/export payroll workflow at 100, 1,000 and 10,000
 employees. It uses the independent synthetic ExcelJS fixture in
-`benchmarks/template-fixture.ts`. Every edited value and the preserved formatting,
+`benchmarks/template-fixture.js`. Every edited value and the preserved formatting,
 merges, comments, protection and layout are independently checked outside timings.
 Results and raw samples are saved to `benchmarks/template.json` on Bun and
 `benchmarks/template-node.json` on Node. Template mode retains archive
@@ -201,7 +205,7 @@ bun run build
 bun run test:treeshaking
 ```
 
-`tests/treeshaking.ts` copies the built package and its manifest into a temporary
+`tests/treeshaking.js` copies the built package and its manifest into a temporary
 consumer's `node_modules/`. It checks model-only, export-only, import-only,
 unused-import and full bundles through the public `minkexcel` entry point,
 asserts that unused code is absent and roundtrips values between the separate

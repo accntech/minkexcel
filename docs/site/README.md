@@ -90,7 +90,9 @@ published documentation path. Review this summary when public behavior changes.
 - `assets/`: self-hosted fonts and asset licenses, plus Solar attribution.
 - `serve.mjs`: local static preview server.
 
-Public formatting/value type definitions come directly from `src/model.ts`.
+Public formatting/value type definitions come from maintained declarations in
+`types/model.d.ts`, `types/model-features.d.ts`, `types/csv.d.ts` and
+`types/stream.d.ts`. Keep declarations aligned with the JavaScript implementation.
 The version comes from `package.json`. Benchmarks come from
 `benchmarks/matrix.json` and `benchmarks/matrix-node.json`, including raw samples;
 the builder copies the recorded files unchanged into the site. No performance
