@@ -108,6 +108,21 @@ function cellValue(node, context) {
         return serialDate(value, context.date1904);
     return value;
 }
+function validateReadOptions(options) {
+    if (options.validationMetadata !== undefined && typeof options.validationMetadata !== 'boolean')
+        throw new XlsxError('validationMetadata must be a boolean.');
+    if (options.sheetSelection !== undefined) {
+        const selectionError = 'sheetSelection must be an array of worksheet names or zero-based indexes.';
+        if (!Array.isArray(options.sheetSelection))
+            throw new XlsxError(selectionError);
+        for (const item of options.sheetSelection)
+            if (typeof item !== 'string' && (!Number.isSafeInteger(item) || item < 0))
+                throw new XlsxError(selectionError);
+        if (options.preservePresentation || options.preserveTemplate)
+            throw new XlsxError('sheetSelection cannot be combined with workbook preservation.');
+    }
+}
+
 function importLimits(bytes, options) {
     if (options.preservePresentation !== undefined && typeof options.preservePresentation !== 'boolean')
         throw new XlsxError('preservePresentation must be a boolean.');
@@ -132,16 +147,20 @@ class ImportContext {
     preserve;
     signal;
     presentation;
+    validationMetadata;
+    sheetSelection;
     zip;
     parts = new Map();
     sources = new Map();
     remaining;
     expandedFormulaCharacters = 0;
-    constructor(bytes, limits, preserve, signal, presentation = false) {
+    constructor(bytes, limits, preserve, signal, presentation = false, options = {}) {
         this.limits = limits;
         this.preserve = preserve;
         this.signal = signal;
         this.presentation = presentation;
+        this.validationMetadata = options.validationMetadata;
+        this.sheetSelection = options.sheetSelection;
         this.zip = new ZipArchive(bytes, limits);
         this.remaining = limits.totalBytes;
     }
@@ -278,8 +297,15 @@ class WorksheetReader {
             previousColumn = address.column;
             const cell = row.getCell(address.column);
             cell.value = cellValue(cellNode, this.cells);
+            if (this.context.validationMetadata && cell.value instanceof Date && cellNode.attributes.t !== 'd')
+                cell.importDateSerial = Number(child(cellNode, 'v')?.text);
             if (this.context.presentation && cellNode.attributes.s !== undefined)
                 cell.style = structuredClone(this.cells.styles[Number(cellNode.attributes.s)] ?? {});
+            else if (this.context.validationMetadata) {
+                const format = this.cells.styles[Number(cellNode.attributes.s ?? 0)]?.numFmt;
+                if (format)
+                    cell.numFmt = format;
+            }
             this.collectSharedFormula(cell, cellNode);
             if (retained) {
                 retained.set(address.column, cellNode);
@@ -446,13 +472,15 @@ async function importWorkbook(context) {
         date1904: ['1', 'true'].includes(child(document, 'workbookPr')?.attributes.date1904 ?? '')
     };
     const book = new Workbook();
-    if (context.presentation)
+    if (context.presentation || context.validationMetadata)
         book.properties.date1904 = cells.date1904;
     const retainedSheets = [];
     const sheets = child(document, 'sheets');
     if (!sheets)
         throw new XlsxError('Missing workbook sheets.');
-    for (const node of children(sheets, 'sheet')) {
+    for (const [index, node] of children(sheets, 'sheet').entries()) {
+        if (context.sheetSelection && !context.sheetSelection.includes(index) && !context.sheetSelection.includes(node.attributes.name))
+            continue;
         const relation = worksheetRelation(node, rels);
         const sheet = book.addWorksheet(node.attributes.name);
         if (context.presentation) {
@@ -481,13 +509,14 @@ async function importWorkbook(context) {
 export async function readWorkbook(bytes, options = {}, signal) {
     signal?.throwIfAborted();
     try {
+        validateReadOptions(options);
         const limits = importLimits(bytes, options);
         if (isCompoundFile(bytes)) {
             if (options.preserveTemplate || options.preservePresentation)
                 throw new XlsxError('.xls import supports values only. Preservation modes require .xlsx.');
-            return await readXls(bytes, limits, signal);
+            return await readXls(bytes, limits, signal, options);
         }
-        const context = new ImportContext(bytes, limits, options.preserveTemplate === true, signal, options.preservePresentation === true);
+        const context = new ImportContext(bytes, limits, options.preserveTemplate === true, signal, options.preservePresentation === true, options);
         return await importWorkbook(context);
     }
     catch (cause) {

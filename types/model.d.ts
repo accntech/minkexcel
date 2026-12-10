@@ -175,6 +175,10 @@ export declare class Column extends Styled {
     }, callback: (cell: Cell, row: number) => void): void;
 }
 export declare class Cell extends Styled {
+    /** Indicates a BIFF8 formula when validation metadata was requested. */
+    readonly legacyFormula?: boolean;
+    /** Original numeric value of a date-formatted cell in validation mode. */
+    readonly importDateSerial?: number;
     readonly row: Row;
     column: number;
     private content;

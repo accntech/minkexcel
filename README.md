@@ -163,7 +163,9 @@ await writeFile("products.xlsx", await writeWorkbook(book));
 ```
 
 The output contains the imported worksheet values. Formula cells become their
-cached values, and the original cell formatting is omitted.
+cached values, and the original cell formatting is omitted by default. Import
+validation can opt into BIFF8 formula markers and custom number format codes with
+`validationMetadata: true`.
 
 ### Browser files and downloads
 
@@ -463,10 +465,35 @@ Export uses the standard `CompressionStream("deflate")` API and removes its
 zlib envelope to obtain raw ZIP DEFLATE. ZIP headers and checksums are owned by
 the package. Import accepts stored and compressed workbooks.
 
+### Import metadata and sheet selection
+
+For input validation, opt into `validationMetadata: true` with `readWorkbook`.
+It retains XLSX number format codes and custom BIFF8 format codes as `cell.numFmt`,
+the workbook date system as `workbook.properties.date1904`, and the original
+numeric value of date-formatted cells as `cell.importDateSerial`. BIFF8 formula
+cells also expose `cell.legacyFormula === true`, including cells with an empty
+cached result. Their `cell.value` is still the cached value. For XLSX formula
+cells, use the formula object in `cell.value`.
+
+Set `sheetSelection` to an array of exact worksheet names or zero-based indexes
+to read a subset of an XLSX or BIFF8 workbook. The returned worksheets stay in
+workbook order. Unknown selectors are skipped, and an empty selection returns a
+workbook with no worksheets. Sheet selection requires both preservation options
+to be off.
+
+```js
+const book = await readWorkbook(bytes, {
+  validationMetadata: true,
+  sheetSelection: ['Sales']
+});
+const cell = book.getWorksheet('Sales')?.getCell('A2');
+if (cell?.legacyFormula) throw new Error('Paste values before importing.');
+```
+
 ### Import limits and errors
 
 `readWorkbook(bytes, options?, signal?)` accepts `ReadOptions`: the partial
-`ReadLimits` object plus optional `preserveTemplate` and `preservePresentation` booleans (both default false and mutually exclusive).
+`ReadLimits` object plus optional `preserveTemplate` and `preservePresentation` booleans (both default false and mutually exclusive), plus the metadata and sheet selection options above.
 Fields you omit retain their defaults; byte limits use bytes, not decimal MB.
 Explicit limits must be finite nonnegative safe integers, except
 `compressionRatio`, which must be finite and greater than zero. An explicit

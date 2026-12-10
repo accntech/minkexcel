@@ -142,7 +142,7 @@ async function readGlobals(records, signal) {
         const { type, data } = records.read();
         switch (type) {
             case eof:
-                return { sheets, strings, date1904, dates: xfs.map(id => isDateFormat(id, formats.get(id))) };
+                return { sheets, strings, date1904, formats: xfs.map(id => formats.get(id)), dates: xfs.map(id => isDateFormat(id, formats.get(id))) };
             case 0x002f:
                 throw new XlsxError('Encrypted .xls workbooks are unsupported.');
             case 0x0022:
@@ -210,15 +210,16 @@ function formulaValue(data, records) {
 }
 
 class SheetValues {
-    constructor(sheet, globals, limits) {
+    constructor(sheet, globals, limits, validationMetadata) {
         this.sheet = sheet;
         this.globals = globals;
         this.limits = limits;
+        this.validationMetadata = validationMetadata;
         this.highestRow = 0;
         this.highestColumn = 0;
     }
 
-    set(rowIndex, columnIndex, xf, value) {
+    set(rowIndex, columnIndex, xf, value, formula = false) {
         const row = rowIndex + 1;
         const column = columnIndex + 1;
         const limits = this.limits;
@@ -232,13 +233,26 @@ class SheetValues {
         this.highestColumn = Math.max(column, this.highestColumn);
         if (this.highestRow * this.highestColumn > limits.cells)
             throw new XlsxLimitError(`The worksheet exceeds the ${limits.cells}-cell limit.`);
+        let dateSerial;
         if (typeof value === 'number') {
             if (!Number.isFinite(value))
                 invalid();
-            if (this.globals.dates[xf])
+            if (this.globals.dates[xf]) {
+                dateSerial = value;
                 value = serialDate(value, this.globals.date1904);
+            }
         }
-        this.sheet.getCell(row, column).value = value;
+        const cell = this.sheet.getCell(row, column);
+        cell.value = value;
+        if (this.validationMetadata) {
+            if (dateSerial !== undefined)
+                cell.importDateSerial = dateSerial;
+            if (formula)
+                cell.legacyFormula = true;
+            const format = this.globals.formats[xf];
+            if (format)
+                cell.numFmt = format;
+        }
     }
 
     readCell(type, data, records) {
@@ -271,7 +285,7 @@ class SheetValues {
             case 0x0006: value = formulaValue(data, records); break;
             default: return;
         }
-        this.set(data.getUint16(0, true), data.getUint16(2, true), data.getUint16(4, true), value);
+        this.set(data.getUint16(0, true), data.getUint16(2, true), data.getUint16(4, true), value, type === 0x0006);
     }
 
     async read(records, signal) {
@@ -293,7 +307,7 @@ class SheetValues {
     }
 }
 
-export async function readXls(bytes, limits, signal) {
+export async function readXls(bytes, limits, signal, options = {}) {
     const stream = await readCompoundWorkbook(bytes, limits, signal);
     const records = new Records(stream, 0, stream.length);
     const globals = await readGlobals(records, signal);
@@ -309,14 +323,14 @@ export async function readXls(bytes, limits, signal) {
         throw new XlsxError('No worksheets found in the .xls workbook.');
     const book = new Workbook();
     book.properties.date1904 = globals.date1904;
-    for (const { name, start, state, type } of globals.sheets) {
-        if (type !== 0)
+    for (const [index, { name, start, state, type }] of globals.sheets.entries()) {
+        if (type !== 0 || (options.sheetSelection && !options.sheetSelection.includes(index) && !options.sheetSelection.includes(name)))
             continue;
         if (state > 2)
             invalid();
         const sheet = book.addWorksheet(name);
         sheet.state = ['visible', 'hidden', 'veryHidden'][state];
-        await new SheetValues(sheet, globals, limits).read(new Records(stream, start, sheetEnds.get(start)), signal);
+        await new SheetValues(sheet, globals, limits, options.validationMetadata).read(new Records(stream, start, sheetEnds.get(start)), signal);
     }
     signal?.throwIfAborted();
     return book;

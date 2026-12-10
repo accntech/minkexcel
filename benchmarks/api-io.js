@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { Workbook, readWorkbook, writeWorkbook, readCsv, writeCsv,
  readWorkbookRows, writeWorkbookStream, XlsxLimitError } from '../dist/index.js';
                                                 
@@ -24,6 +25,7 @@ export async function makeIoCases(count = 1000)                     {
  const stored = await collect(writeWorkbookStream(streamInput));
  const csv = await writeCsv(sheet);
  const csvBytes = new TextEncoder().encode(csv);
+ const legacy = await readFile(new URL('../tests/fixtures/libreoffice-formulas.xls', import.meta.url));
  const checkBook = (result          , presentation = false) => {
   const actual = result.worksheets[0]; assert.equal(actual.rowCount, count);
   for (let index = 0; index < count; index++) for (let column = 0; column < 5; column++)
@@ -46,6 +48,12 @@ export async function makeIoCases(count = 1000)                     {
   const options = mode === 'template' ? { preserveTemplate: true } : mode === 'presentation' ? { preservePresentation: true } : {};
   add(`xlsx/read-${mode}`, ['readWorkbook'], () => compressed, bytes => readWorkbook(bytes, options), (_, result) => checkBook(result, mode === 'presentation'));
  }
+ add('xls/read-validation-metadata', ['readWorkbook', 'Cell.importDateSerial', 'Cell.legacyFormula'], () => legacy,
+  bytes => readWorkbook(bytes, { validationMetadata: true, sheetSelection: ['Customers'] }), (_, result) => {
+   assert.deepEqual(result.worksheets.map(sheet => sheet.name), ['Customers']);
+   assert.equal(result.worksheets[0].getCell('C3').legacyFormula, true);
+   assert.equal(result.worksheets[0].getCell('F3').importDateSerial, 46303.520833333336);
+  }, 1);
  add('xlsx/template-edit-write', ['readWorkbook','writeWorkbook'], () => readWorkbook(compressed, { preserveTemplate: true }), async state => {
   state.worksheets[0].getCell('A1').value = -1; return writeWorkbook(state);
  }, async (_, result) => {
