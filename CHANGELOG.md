@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.4.0] — 2026-12-11
 
 ### Added
 
@@ -47,5 +47,6 @@
 
 See [benchmark methodology](benchmarks/API.md), [controlled Node samples](benchmarks/export-js-optimization-node.json), [controlled Bun samples](benchmarks/export-js-optimization-bun.json) and [before/after validation](benchmarks/export-js-optimization.json).
 
+[0.4.0]: https://github.com/accntech/minkexcel/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/accntech/minkexcel/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/accntech/minkexcel/compare/v0.2.0...v0.3.0

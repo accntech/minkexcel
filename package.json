@@ -1,8 +1,8 @@
 {
   "name": "minkexcel",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "license": "MIT",
-  "description": "Simple, dependency-free XLSX import and export. A lightweight alternative to ExcelJS.",
+  "description": "Dependency-free XLSX import and export, plus Excel 97–2003 XLS import.",
   "type": "module",
   "sideEffects": false,
   "main": "./dist/index.js",
