@@ -149,6 +149,22 @@ Use `imported.worksheets` to access all worksheets. `getWorksheet(name)` returns
 `undefined` when there is no exact name match. `eachRow` and `eachCell` visit
 populated entries in position order, skipping blank rows and cells.
 
+### Convert an Excel 97–2003 workbook
+
+Pass the `.xls` bytes directly to `readWorkbook` in Node.js. The reader detects
+the format from the file contents.
+
+```js
+import { readFile, writeFile } from "node:fs/promises";
+import { readWorkbook, writeWorkbook } from "minkexcel";
+
+const book = await readWorkbook(await readFile("products.xls"));
+await writeFile("products.xlsx", await writeWorkbook(book));
+```
+
+The output contains the imported worksheet values. Formula cells become their
+cached values, and the original cell formatting is omitted.
+
 ### Browser files and downloads
 
 ```js

@@ -1,6 +1,6 @@
 # MinkExcel
 
-> MinkExcel is a dependency-free JavaScript library with TypeScript declarations for reading XLSX values and exporting formatted spreadsheet reports. It provides a focused subset of familiar ExcelJS workbook APIs for browsers, module Web Workers, Bun and Node.js.
+> MinkExcel is a dependency-free JavaScript library with TypeScript declarations for reading XLSX and Excel 97–2003 XLS values and exporting formatted XLSX reports. It provides a focused subset of familiar ExcelJS workbook APIs for browsers, module Web Workers, Bun and Node.js.
 
 Install with `npm install minkexcel`. The package is ESM-only and includes TypeScript declarations. Use named imports such as `Workbook`, `readWorkbook` and `writeWorkbook`. The application supplies and saves `Uint8Array` bytes; the library does not perform filesystem or network I/O.
 
@@ -9,6 +9,7 @@ Important behavior:
 - MinkExcel has zero direct or transitive runtime npm dependencies. ExcelJS 4.4.0 declares nine direct runtime dependencies plus transitive dependencies; see its versioned package manifest linked in the implementation comparison. MinkExcel uses built-in web APIs; contributor-only tools are separate and are not installed by library consumers.
 
 - Import extracts values by default. ReadOptions extends ReadLimits with mutually exclusive preserveTemplate and preservePresentation (both default false). Opt in to retain original archive parts for cell value edits, including formatting, layout, comments and protection. Template mode does not reconstruct style/layout getters; structural and presentation edits throw XlsxError. Presentation mode reconstructs supported editable workbook features.
+- `readWorkbook` detects Excel 97–2003 (`.xls`, BIFF8) from the bytes and imports worksheet values, including cached formula results. `writeWorkbook` exports the data as `.xlsx`. Streaming and preservation modes require XLSX.
 - Formulas are not calculated. Supply a cached result when creating formula cells.
 - Row and column positions are one-based. Arrays passed to `addRow` or assigned to `row.values` are zero-based; reading `row.values` returns a one-based sparse array. Cell addresses use uppercase letters, such as `A1`.
 - Export supports rich values, pattern/gradient fills, alignment, colored borders, number formats, protection, tables, validation, conditional formatting, images, notes, names, views and printing. It requires `CompressionStream("deflate")` and Web Streams. Import uses the library's own inflater.
@@ -29,6 +30,7 @@ Important behavior:
 - [API benchmark coverage](benchmarks/#api-results): Recorded workloads for every public runtime API.
 - [Introduction](./): Project motivation, design priorities and intended scope.
 - [Getting started](getting-started/): Export and import examples, browser downloads, Node.js files, indexing conventions and formatting.
+- [Convert an Excel 97–2003 workbook](getting-started/#xls): Read a legacy `.xls` workbook and save its values to `.xlsx`.
 - [Installation](installation/): Package installation, ESM imports, runtime requirements and verified environments.
 - [API reference](api/): Current public classes, functions, value and formatting types, import limits, errors and cancellation.
 - [ExcelJS comparison](comparison/): Supported API mapping, migration examples and implementation differences.

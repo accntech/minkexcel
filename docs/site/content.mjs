@@ -95,6 +95,11 @@ await writeFile("products.xlsx", await writeWorkbook(book));
 
 const imported = await readWorkbook(new Uint8Array(await readFile("products.xlsx")));
 console.log(imported.getWorksheet("Products")?.getCell("A1").value);`))}
+      ${section('xls', 'Convert an Excel 97–2003 workbook', `<p>Pass the <code>.xls</code> bytes directly to <code>readWorkbook</code>. It detects the file format from the contents.</p>` + code(`import { readFile, writeFile } from "node:fs/promises";
+import { readWorkbook, writeWorkbook } from "minkexcel";
+
+const book = await readWorkbook(await readFile("products.xls"));
+await writeFile("products.xlsx", await writeWorkbook(book));`) + `<p>The XLSX output contains the imported worksheet values. Formula cells become their cached values, and the original cell formatting is omitted.</p>`)}
       ${section('conventions', 'Know the indexing rules', `<p>Row and column positions are one-based: <code>getCell(2, 3)</code> is <code>C2</code>. Cell addresses use uppercase letters. Arrays passed to <code>addRow</code> or assigned to <code>row.values</code> are zero-based, while reading <code>row.values</code> returns a one-based sparse array.</p>` + code(`const row = products.addRow(["001234567", "Desk lamp", 1234.56]);
 console.log(row.values[0]); // undefined
 console.log(row.values[1]); // "001234567"

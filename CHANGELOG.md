@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- Import Excel 97–2003 (`.xls`, BIFF8) worksheet values through `readWorkbook`. Formula cells import as cached values. Save the imported data as `.xlsx` with `writeWorkbook`.
+
 ## [0.3.1] — 2026-11-01
 
 ### Fixed
