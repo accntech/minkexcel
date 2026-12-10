@@ -1,6 +1,6 @@
 {
   "name": "minkexcel",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "license": "MIT",
   "description": "Dependency-free XLSX import and export, plus Excel 97–2003 XLS import.",
   "type": "module",
