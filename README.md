@@ -25,7 +25,8 @@ imports, CRC32 validation, strict XML checks and preservation of literal cell
 text. See the [ExcelJS comparison](#minkexcel-vs-exceljs) for measured speed and
 file-integrity results.
 
-Import extracts values by default. Use `preserveTemplate: true` to update cell
+Import accepts XLSX workbooks and Excel 97–2003 (.xls) worksheet values.
+For XLSX, use `preserveTemplate: true` to update cell
 values in an existing workbook while retaining its original formatting, layout,
 protection, comments and other archive parts. Template mode retains those parts
 without exposing a complete presentation editing API. Use `preservePresentation: true` instead to reconstruct supported editable presentation features; the two modes are mutually exclusive.
@@ -287,7 +288,11 @@ numeric value of the `totalBytes` import limit, separately from archive bytes.
   resolution, XML parsing without external DTD/entity resolution, size and
   nesting limits, and cancellation checkpoints. External relationships are never fetched.
 
-Legacy `.xls`, ZIP64, encryption, macros and chart authoring are unsupported.
+`readWorkbook` detects Excel 97–2003 (.xls, BIFF8) files from their bytes.
+It imports worksheet names, visibility, text, numbers, booleans, errors and
+dates. Formula cells import as their cached values. Use `writeWorkbook` to
+save the imported data as XLSX. Streaming and preservation modes require XLSX.
+Earlier XLS versions, ZIP64, encryption, macros and chart authoring are unsupported.
 Standard conditional formatting and x14 data bars are supported; x14-only
 and custom icon sets are rejected.
 MinkExcel implements a subset of ExcelJS, not its complete API.
@@ -462,6 +467,9 @@ Explicit limits must be finite nonnegative safe integers, except
 | `columns` | 100 | Maximum worksheet column number |
 | `cells` | 100,000 | Rectangular extent per worksheet |
 
+For XLS, `entries` bounds compound file directory entries, and `entryBytes`
+and `totalBytes` bound the workbook stream. Compression ratios apply to XLSX.
+
 The row limit allows positions through row 10,001 to accommodate a header.
 The reader does not identify a header automatically. Gaps count toward limits:
 the cell extent uses the highest parsed row number multiplied by the highest
@@ -607,7 +615,7 @@ and dependencies in its
 | Capability | MinkExcel | ExcelJS 4.4.0 |
 | --- | --- | --- |
 | Runtime npm dependencies | None | Nine direct dependencies, plus transitive dependencies |
-| File formats | XLSX and CSV | XLSX and CSV |
+| File formats | XLSX and CSV, plus XLS import | XLSX and CSV |
 | Imported presentation | Default: values; template retention or editable supported presentation opt-in | Reads supported styles and workbook features for editing; not lossless for arbitrary files |
 | Export formatting | Fonts, pattern and gradient fills, borders, alignment, protection and print settings | Broader styling, including gradient fills |
 | Rich text and hyperlinks | Editable with presentation import | Rich text and hyperlink cell values |

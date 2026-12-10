@@ -10,6 +10,6 @@ export type ReadOptions = ReadLimits & {
     preserveTemplate?: boolean;
     preservePresentation?: boolean;
 };
-/** Value-oriented import; preserveTemplate retains the archive for cell value edits. */
+/** Imports XLSX workbooks and Excel 97–2003 (.xls) worksheet values. Preservation options apply to XLSX. */
 export declare function readWorkbook(bytes: Uint8Array, options?: ReadOptions, signal?: AbortSignal): Promise<Workbook>;
 export {};

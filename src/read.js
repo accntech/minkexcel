@@ -1,3 +1,6 @@
+import { isCompoundFile } from './compound-file.js';
+import { serialDate } from './date-format.js';
+import { readXls } from './xls.js';
 import { validateSheetId, validateSheetState } from './workbook-state.js';
 import { validateImportLimit } from './limits.js';
 import { validateTheme } from './theme.js';
@@ -51,14 +54,6 @@ function relationships(root, owner) {
         type: entry.attributes.Type,
         target: targetPath(owner, entry.attributes.Target)
     }));
-}
-function serialDate(serial, date1904) {
-    const time = (date1904 ? Date.UTC(1904, 0, 1) : Date.UTC(1899, 11, 30)) +
-        (serial + (!date1904 && serial < 60 ? 1 : 0)) * 86_400_000;
-    const date = new Date(Math.round(time));
-    if (!Number.isFinite(date.getTime()))
-        throw new XlsxError('Invalid date cell.');
-    return date;
 }
 function isoDate(text) {
     const date = new Date(text);
@@ -482,11 +477,17 @@ async function importWorkbook(context) {
         await retainTemplate(book, retainedSheets, cells, context.retainedPart(workbookRel.target, document), rootRels, context);
     return book;
 }
-/** Value-oriented import; preserveTemplate retains the archive for cell value edits. */
+/** Imports XLSX workbooks and Excel 97–2003 (.xls) worksheet values. Preservation options apply to XLSX. */
 export async function readWorkbook(bytes, options = {}, signal) {
     signal?.throwIfAborted();
     try {
-        const context = new ImportContext(bytes, importLimits(bytes, options), options.preserveTemplate === true, signal, options.preservePresentation === true);
+        const limits = importLimits(bytes, options);
+        if (isCompoundFile(bytes)) {
+            if (options.preserveTemplate || options.preservePresentation)
+                throw new XlsxError('.xls import supports values only. Preservation modes require .xlsx.');
+            return await readXls(bytes, limits, signal);
+        }
+        const context = new ImportContext(bytes, limits, options.preserveTemplate === true, signal, options.preservePresentation === true);
         return await importWorkbook(context);
     }
     catch (cause) {
